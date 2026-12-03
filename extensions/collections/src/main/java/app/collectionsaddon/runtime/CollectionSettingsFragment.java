@@ -58,7 +58,7 @@ public final class CollectionSettingsFragment extends SettingsPage {
         reset.setOnPreferenceClickListener(preference -> { showDialog("reset"); return true; });
         screen.addPreference(reset);
         Preference about = row(context, "collections_addon.about", "About and licenses",
-            "TikTok Interaction Add-ons · 0.10.0-beta.1", true);
+            "TikTok Interaction Add-ons · 0.11.0-beta.1", true);
         about.setOnPreferenceClickListener(preference -> { showDialog("about"); return true; });
         screen.addPreference(about);
         refresh();
@@ -191,7 +191,7 @@ public final class CollectionSettingsFragment extends SettingsPage {
                     .setPositiveButton("Reset", (d, w) -> { Preferences.reset(context); refreshPage(); })
                     .setNegativeButton("Cancel", null);
             } else {
-                builder.setTitle("TikTok Interaction Add-ons").setMessage("0.10.0-beta.1 · Enhanced collection popup\n\n"
+                builder.setTitle("TikTok Interaction Add-ons").setMessage("0.11.0-beta.1 · Enhanced collection popup\n\n"
                     + "Independent add-on, not a HushFeed fork.\n\nGPL-3.0-only. Built with the Morphe patches template. Uses HushFeed’s settings hooks, header and styling helpers (GPL-3.0). Credits: MorpheApp, icysymmetra/tiktok-patches-for-morphe and SysAdminDoc/HushFeed contributors.\n\n"
                     + "Morphe trademark notice: this project is not affiliated with, sponsored or endorsed by the Morphe project. Full notices are included with the source bundle.")
                     .setPositiveButton("Close", null);

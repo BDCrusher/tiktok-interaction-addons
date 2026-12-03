@@ -57,7 +57,7 @@ public final class SoundSettings implements SettingsHub.Feature {
                 return true;
             });
             screen.addPreference(reset);
-            screen.addPreference(row(context, "sound_actions_addon.about", "Sound button actions · 0.10.0-beta.1",
+            screen.addPreference(row(context, "sound_actions_addon.about", "Sound button actions · 0.11.0-beta.1",
                 "GPL-3.0 · Morphe template and HushFeed settings integration", false));
             refreshStatus();
         }

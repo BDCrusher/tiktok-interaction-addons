@@ -1,6 +1,6 @@
 # Sound button actions — development beta
 
-**0.10.0-beta.1** is a separately selectable patch for original global TikTok **47.9.3 / 2024709030** with external **HushFeed 0.84.0 Settings**. Select it explicitly in Morphe. Its runtime switch defaults on once selected.
+**0.11.0-beta.1** is a separately selectable patch for original global TikTok **48.0.4 / 2024800040** with external **HushFeed 0.86.0 Settings**. Select it explicitly in Morphe. Its runtime switch defaults on once selected.
 
 ## Behavior and settings
 
@@ -12,7 +12,7 @@ The record uses the same native delay choice as the feed Favorites button: norma
 
 The save action initializes TikTok's music collection ViewModel, then runs its authenticated add-to-favorites job. A success message follows confirmation from the native music object. An unconfirmed or interrupted job shows a failure message. If TikTok already marks the sound as collected, the add-on reports that state.
 
-The popup uses Favorites' measured width when available and a bounded fallback otherwise. It follows the live host sheet palette, including HushFeed's AMOLED switch and standard dark/light colors. Selection compares clipped visible row bounds in screen coordinates. Haptics use TikTok's native Favorites feedback and remain subject to HushFeed and device settings.
+The popup uses Favorites' measured width when available and a bounded fallback otherwise. It uses HushFeed’s glass tint and rim in the non-focusable popup when **Glass sheets and menus** is on. With glass off, it follows the live host palette and AMOLED switch. Selection compares clipped visible row bounds in screen coordinates. Haptics use TikTok's native Favorites feedback and remain subject to HushFeed and device settings.
 
 **Gesture status** shows session-only window events, bound and eligible discs, captured presses and menu openings. It refreshes when returning or toggling the feature. If a hold fails, share this readout, the build version and the feed/search/sound route. Counters reset after process restart and contain no track IDs, user data or credentials.
 
@@ -28,4 +28,4 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for automated and compiled checks again
 
 ## Build and install
 
-Use the pinned toolchain and confined launchers in [BUILDING.md](BUILDING.md). In Morphe Expert mode select **HushFeed 0.84.0 Settings** and **Sound button actions** in the same run against original 47.9.3. Collections is optional. Enable **Pre-release patches** and **Experimental app versions** for the beta source. Keep your existing signing key. The HushFeed bundle requires Manager **2.7.0+** and Patcher **2.5.0+**. Source updates require repatching; they do not change an already installed app. No APK is distributed or installed automatically.
+Use the pinned toolchain and confined launchers in [BUILDING.md](BUILDING.md). In Morphe Expert mode select **HushFeed 0.86.0 Settings** and **Sound button actions** in the same run against original 48.0.4. Collections is optional. Enable **Pre-release patches** and **Experimental app versions** for the beta source. Keep your existing signing key. The HushFeed bundle requires Manager **2.8.0+** and Patcher **2.6.0+**. Source updates require repatching; they do not change an already installed app. No APK is distributed or installed automatically.

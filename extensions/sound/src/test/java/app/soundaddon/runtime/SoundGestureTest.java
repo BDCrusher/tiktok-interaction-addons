@@ -1,11 +1,14 @@
 package app.soundaddon.runtime;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.MotionEvent;
 import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
 import app.morphe.extension.shared.settings.HushfeedPause;
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -163,6 +166,13 @@ public class SoundGestureTest {
         assertFalse(binding.opened);
         shadowOf(Looper.getMainLooper()).idleFor(1,TimeUnit.MILLISECONDS);
         assertTrue(binding.opened); assertNotNull(binding.popup);
+        assertSame(binding.popup.getContentView(), GlassSheets.trackedRoot);
+        assertNull(GlassSheets.trackedWindow);
+        assertEquals("sound popup", GlassSheets.trackedKind);
+        assertFalse(GlassSheets.samplesVideo);
+        assertEquals(Color.TRANSPARENT, ((ColorDrawable) binding.popup.getBackground()).getColor());
+        assertFalse(binding.popup.isFocusable());
+        assertTrue(binding.popup.isOutsideTouchable());
         assertEquals(1,binding.rows.size());
         assertEquals("Save sound to TikTok",((android.widget.TextView)binding.rows.get(0)).getText().toString());
         MotionEvent up=event(1,MotionEvent.ACTION_UP,true);

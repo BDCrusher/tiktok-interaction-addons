@@ -8,6 +8,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.Window;
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -31,7 +33,7 @@ public final class PopupStyle {
     }
     public static int width(Context context, int available) {
         Resources r=context.getResources(); Width sample=WIDTHS.get(r);
-        // Native quick-favorite layout ik3 has a 212 dp max width; prefer actual observed width.
+        // Native quick-favorite layout ign has a 212 dp max width; prefer actual observed width.
         int desired=sample!=null && sample.matches(r) ? sample.pixels : Math.round(212*r.getDisplayMetrics().density);
         return Math.max(1,Math.min(available,desired));
     }
@@ -43,9 +45,9 @@ public final class PopupStyle {
     public static int sheetColor(Context context,int fallback) {
         TypedValue value=new TypedValue();
         try {
-            // Original 47.9.3: a26 routes through dark aif or light axq.
-            if("a26".equals(context.getResources().getResourceEntryName(0x7f0603e7))
-                && context.getTheme().resolveAttribute(0x7f0603e7,value,true)) {
+            // Original 48.0.4: a2a routes through dark ail or light axx.
+            if("a2a".equals(context.getResources().getResourceEntryName(0x7f0603e8))
+                && context.getTheme().resolveAttribute(0x7f0603e8,value,true)) {
                 if(value.type>=TypedValue.TYPE_FIRST_COLOR_INT && value.type<=TypedValue.TYPE_LAST_COLOR_INT) {
                     if(Color.alpha(value.data)==255) return value.data;
                 } else if(value.resourceId!=0) {
@@ -66,6 +68,14 @@ public final class PopupStyle {
     public static GradientDrawable rounded(Context context,int base) {
         GradientDrawable drawable=new GradientDrawable(); drawable.setColor(base);
         drawable.setCornerRadius(12*context.getResources().getDisplayMetrics().density); return drawable;
+    }
+    public static void trackGlass(View root, String kind, Window window) {
+        try {
+            // HushFeed applies its current Glass sheets setting and handles attachment and cleanup.
+            GlassSheets.track(root, kind, window, false);
+        } catch (RuntimeException | LinkageError unavailable) {
+            // The menu already has a rounded, themed background.
+        }
     }
     public static StateListDrawable row(int base) {
         StateListDrawable states=new StateListDrawable();

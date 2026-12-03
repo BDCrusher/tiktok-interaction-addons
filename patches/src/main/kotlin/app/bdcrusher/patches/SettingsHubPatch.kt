@@ -12,9 +12,9 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 internal val settingsHubPatch = bytecodePatch {
     extendWith("extensions/settings.mpe")
     execute {
-        if (packageMetadata.versionName != "47.9.3" || packageMetadata.versionCode != "2024709030")
-            throw PatchException("TikTok Interaction Add-ons requires original TikTok 47.9.3 (2024709030).")
-        val native="LX/1825;"
+        if (packageMetadata.versionName != "48.0.4" || packageMetadata.versionCode != "2024800040")
+            throw PatchException("TikTok Interaction Add-ons requires original TikTok 48.0.4 (2024800040).")
+        val native="LX/0hio;"
         val haptic=classDefByOrNull(native) ?: throw PatchException("Native Favorites feedback class missing")
         if(haptic.methods.none {it.name=="<init>" && it.parameterTypes==listOf("Landroid/content/Context;")}
             || haptic.methods.none {it.name=="LIZ" && it.parameterTypes==listOf("I") && it.returnType=="V"})
@@ -47,12 +47,14 @@ internal val settingsHubPatch = bytecodePatch {
             throw PatchException("Unsupported HushFeed settings list renderer.")
         // The released adapter has public entry points but package-private class visibility.
         adapter.setAccessFlags(adapter.accessFlags or 1)
-        for (type in listOf(hub, "Lapp/bdcrusher/runtime/SettingsPage;")) {
+        for (type in listOf(hub, "Lapp/bdcrusher/runtime/SettingsPage;", "Lapp/bdcrusher/runtime/PopupStyle;")) {
             for (method in classDefBy(type).methods) for (insn in method.implementation?.instructions ?: emptyList()) {
                 val ref=(insn as? ReferenceInstruction)?.reference as? MethodReference ?: continue
                 if(!ref.definingClass.startsWith("Lapp/morphe/")) continue
+                val parameters = ref.parameterTypes.map(CharSequence::toString)
                 val target=classDefByOrNull(ref.definingClass)?.methods?.singleOrNull {
-                    it.name==ref.name && it.parameterTypes==ref.parameterTypes && it.returnType==ref.returnType
+                    it.name==ref.name && it.parameterTypes.map(CharSequence::toString)==parameters &&
+                        it.returnType==ref.returnType
                 }
                 if(target==null || target.accessFlags and 1==0) throw PatchException("Unsupported public HushFeed settings contract: $ref")
             }

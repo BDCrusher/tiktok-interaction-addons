@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.11.0-beta.1] - 2026-12-02
+
+- Port Favorites collection loading, disc gestures and TikTok’s native sound-save flow to global TikTok 48.0.4 with HushFeed 0.86.0.
+- Use HushFeed’s actual Glass sheets and menus renderer for both hold menus. Keep the live TikTok theme and AMOLED switch when glass is off.
+- Use HushFeed’s native renderer for the opened settings pages, with the existing collection count slider and separate preferences.
+
 ## [0.10.0-beta.1] - 2026-11-24
 
 - Port Collections and Sound to global TikTok 47.9.3 and HushFeed 0.84.0.

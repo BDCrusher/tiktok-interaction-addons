@@ -3,8 +3,10 @@ package app.soundaddon.runtime;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -373,7 +375,8 @@ public final class SoundRuntime {
                 int left = Math.max(frame.left, Math.min(location[0] - width, frame.right - width));
                 int top = Math.max(frame.top, Math.min(location[1] + view.getHeight() - height, frame.bottom - height));
                 popup = new PopupWindow(scroll, width, height, false);
-                popup.setBackgroundDrawable(PopupStyle.rounded(view.getContext(),background));
+                // Keep one opaque surface so HushFeed can render through the popup window.
+                popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                 popup.setOutsideTouchable(true); popup.setElevation(SettingsUi.dp(view.getContext(), 8));
                 PopupWindow created=popup;
                 popup.setOnDismissListener(() -> {
@@ -381,6 +384,7 @@ public final class SoundRuntime {
                     popup=null; opened=false; down=false;
                     rows.clear(); actions.clear(); selected=-1;
                 });
+                PopupStyle.trackGlass(scroll, "sound popup", null);
                 popup.showAtLocation(view, Gravity.TOP | Gravity.LEFT, left, top);
                 // Cancel the host's pending click only after successful popup creation.
                 MotionEvent cancel = MotionEvent.obtain(android.os.SystemClock.uptimeMillis(), android.os.SystemClock.uptimeMillis(),

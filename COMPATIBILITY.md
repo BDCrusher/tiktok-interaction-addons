@@ -1,5 +1,13 @@
 # Compatibility report
 
+## 0.11.0-beta.1 — TikTok 48.0.4 and HushFeed 0.86.0
+
+Target is original global TikTok `com.zhiliaoapp.musically` **48.0.4 / 2024800040** with [HushFeed 0.86.0 Settings](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.86.0). Minimum Morphe Manager **2.8.0** or Morphe Desktop **2.4.0**, both with Patcher **2.6.0**. The beta is available through the Morphe dev feed or local import.
+
+The collection slider remains inline on the opened HushFeed-styled page. Both hold menus register with HushFeed’s Glass sheets and menus renderer. Favorites uses its native dialog window for blur where supported. Sound uses the renderer’s tint and rim in its existing non-focusable popup. The stock light, dark and AMOLED surfaces apply when glass is off. [Exact files, evidence and device checks](verification/reports/tiktok-4804-port-verification.md).
+
+Both source orders pass with all 158 global HushFeed patches on Patcher 2.6.0 and Patcher 2.7.0, the engine in Morphe Manager 2.9.1-dev.3. Manager 2.10.0’s Patcher 2.8.0 fails on HushFeed’s default **Show the progress bar** both with the add-ons and when applying HushFeed alone. Both orders pass on 2.8.0 with the other 157 patches.
+
 ## 0.10.0-beta.1 — TikTok 47.9.3 and HushFeed 0.84.0
 
 Target: original global TikTok `com.zhiliaoapp.musically` 47.9.3 / 2024709030, with HushFeed 0.84.0 Settings. Requires Morphe Manager 2.7.0 or newer with Patcher 2.5.0. Manager 2.8.0-dev.2 pins the same patcher engine.

@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,7 +37,7 @@ final class Panels {
         }
     }
     static int resolve(Context context, String attr, int fallback) {
-        return "a26".equals(attr) ? PopupStyle.sheetColor(context, fallback) : fallback;
+        return "a2a".equals(attr) ? PopupStyle.sheetColor(context, fallback) : fallback;
     }
     static int background(Context context) {
         return PopupStyle.background(context);
@@ -58,9 +57,7 @@ final class Panels {
         int background = background(context);
         int text = luminance(background) < .5 ? Color.WHITE : 0xff161823;
         restyle(root, context, text, background);
-        GradientDrawable rounded = new GradientDrawable();
-        rounded.setColor(background); rounded.setCornerRadius(12 * context.getResources().getDisplayMetrics().density);
-        root.setBackground(rounded);
+        root.setBackground(PopupStyle.rounded(context, background));
         Rect usable = new Rect(); window.getDecorView().getWindowVisibleDisplayFrame(usable);
         if (usable.height() <= 0) usable.set(0, 0, context.getResources().getDisplayMetrics().widthPixels, context.getResources().getDisplayMetrics().heightPixels);
         int maximum = Policy.maxHeight(usable.height());
@@ -71,7 +68,10 @@ final class Panels {
         View content = root;
         if (root.getMeasuredHeight() > maximum) {
             ScrollView scroll = new ScrollView(context);
-            scroll.setFillViewport(false); scroll.setClipToOutline(true); scroll.setBackground(rounded);
+            scroll.setFillViewport(false);
+            scroll.setClipToOutline(true);
+            root.setBackground(null);
+            scroll.setBackground(PopupStyle.rounded(context, background));
             scroll.addView(root, new ViewGroup.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
             STATES.put(dialog, new State(scroll, root));
             content = scroll;
@@ -83,6 +83,7 @@ final class Panels {
         params.y = Math.max(0, Math.min(params.y, usable.height() - params.height));
         params.x = Math.max(0, Math.min(params.x, usable.width() - params.width));
         window.setAttributes(params);
+        PopupStyle.trackGlass(window.getDecorView(), "collection popup", window);
     }
     private static void restyle(View view, Context context, int text, int background) {
         if (view instanceof TextView) ((TextView) view).setTextColor(text);

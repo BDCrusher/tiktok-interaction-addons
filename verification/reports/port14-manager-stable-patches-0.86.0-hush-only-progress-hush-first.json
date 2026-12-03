@@ -1,0 +1,27 @@
+{
+  "selection": "hush-only-progress",
+  "order": "hush-first",
+  "hushPatches": [
+    "Settings",
+    "Show the progress bar"
+  ],
+  "apkSha256": "596d8a1841a47017e6f64eed2a091a175a96711cd7c8e261ab316f1115367c09",
+  "hushBundleSha256": "1b71a300f5ad43c74de0d64b04d5a5d2013222f907f94dbf0445e47ffeacfa24",
+  "addonSha256": "b9e9462880b3fe4dd3edd6460ad855cbb4ec7ee7184f45ef0abf244414f07527",
+  "androidDeviceTested": false,
+  "addOnPatches": [],
+  "externalPackageFilter": "com.zhiliaoapp.musically",
+  "excludedOtherPackagePatches": [
+    "Dark mode"
+  ],
+  "result": "FAIL: combined patch execution",
+  "failures": [
+    {
+      "patch": "Show the progress bar",
+      "error": "app.morphe.patcher.patch.PatchException: Index 0 out of bounds for length 0\r\nCaused by: java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0\r\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)\r\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)\r\n\tat java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)\r\n\tat java.base/java.util.Objects.checkIndex(Objects.java:361)\r\n\tat java.base/java.util.ArrayList.get(ArrayList.java:427)\r\n\tat app.morphe.patcher.extensions.InstructionExtensions.addCompiledInstructions(InstructionExtensions.kt:257)\r\n\tat app.morphe.patcher.extensions.InstructionExtensions.addInstructions(InstructionExtensions.kt:177)\r\n\tat app.morphe.patcher.extensions.InstructionExtensions.addInstructions(InstructionExtensions.kt:269)\r\n\tat app.morphe.util.CheckedInstructionsKt.addInstructions(CheckedInstructions.kt:38)\r\n\tat app.morphe.patches.tiktok.interaction.seekbar.ShowSeekbarPatchKt.showSeekbarPatch$lambda$0$0(ShowSeekbarPatch.kt:97)\r\n\tat app.morphe.patcher.patch.ContextFreeBlock.invoke(Patch.kt:1006)\r\n\tat app.morphe.patcher.patch.ContextFreeBlock.invoke(Patch.kt:1005)\r\n\tat app.morphe.patcher.patch.Patch.execute(Patch.kt:160)\r\n\tat app.morphe.patcher.patch.Patch.execute$morphe_patcher(Patch.kt:151)\r\n"
+    }
+  ],
+  "verifiedPatcher": "2.8.0",
+  "patcherJarSha256": "b748c3a60f7827c57c390c37fadc8f48394c3310b71eb3eac1694d2f56c6ba65",
+  "nativeHookAuditPassed": false
+}

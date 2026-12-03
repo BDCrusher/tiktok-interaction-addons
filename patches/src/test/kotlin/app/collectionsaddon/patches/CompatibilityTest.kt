@@ -13,8 +13,8 @@ class CompatibilityTest {
             assertEquals("com.zhiliaoapp.musically", compatibility.packageName)
             assertEquals(setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"), compatibility.signatures)
             val target = compatibility.targets.single()
-            assertEquals("47.9.3", target.version)
-            assertEquals(setOf(2024709030L), target.versionCodes!!.values.map { it.toLong() }.toSet())
+            assertEquals("48.0.4", target.version)
+            assertEquals(setOf(2024800040L), target.versionCodes!!.values.map { it.toLong() }.toSet())
             assertEquals(23, target.minSdk)
             assertTrue(target.isExperimental)
         }
