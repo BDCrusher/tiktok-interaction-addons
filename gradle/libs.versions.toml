@@ -1,6 +1,6 @@
 [versions]
-morphe-patcher = "2.6.0"
-smali = "5a5249e22f"
+morphe-patcher = "2.8.2"
+smali = "a68ae1212f"
 gson = "2.14.0"
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

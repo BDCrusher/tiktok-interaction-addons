@@ -15,6 +15,7 @@ public final class SettingsUi {
     public static android.graphics.drawable.Drawable groupedRow(Context context, boolean first, boolean last) {
         return new android.graphics.drawable.ColorDrawable(0xff111115);
     }
+    public static int accent() { return 0xff34a853; }
     public static android.widget.TextView sectionTitle(Context context, String value) {
         return text(context, value, 13, 0xffff4f87, android.graphics.Typeface.BOLD);
     }

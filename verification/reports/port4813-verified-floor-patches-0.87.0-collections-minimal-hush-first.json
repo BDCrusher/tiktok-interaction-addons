@@ -1,0 +1,39 @@
+{
+  "selection": "collections-minimal",
+  "order": "hush-first",
+  "hushPatches": [
+    "Settings"
+  ],
+  "apkSha256": "4836d67b9e7debea0fe4e760fbbb17e49059311eec3578ad05cb1984dd064a10",
+  "hushBundleSha256": "9550280174a7c921bcf324f3cc9d62ca339f28db8f1eecbd23e8e1903caf6489",
+  "addonSha256": "b08482fab0e216c5287def768b06fbc8f33b1986df0a338e7b531fcfc0af66b5",
+  "androidDeviceTested": false,
+  "addOnPatches": [
+    "Enhanced collection popup"
+  ],
+  "externalPackageFilter": "com.zhiliaoapp.musically",
+  "excludedOtherPackagePatches": [
+    "Dark mode"
+  ],
+  "dexAuditScope": "complete compiled directory (including unchanged originals)",
+  "settingsArgumentsPreserved": true,
+  "nativeExpandableSettingsBound": true,
+  "nativeSettingsPageRendererBound": true,
+  "fiveArgumentMenuConstructorBound": true,
+  "removedBadgeApiNotReferenced": true,
+  "nativeFavoritesHapticBound": true,
+  "nativeGlassRendererBound": [
+    "Lapp/collectionsaddon/runtime/Panels;"
+  ],
+  "inlinedCollectionRendererAndStockRetryBound": true,
+  "settingsHub": "BDCrusher's Settings",
+  "result": "PASS: patch execution and compiled DEX/resources",
+  "classCount": 506305,
+  "ownClassCount": 32,
+  "duplicateClasses": false,
+  "unresolvedHostReferences": false,
+  "settingsEntryHooks": 1,
+  "verifiedPatcher": "2.8.2",
+  "patcherJarSha256": "c77ac184eae4338e7dde25f96aca54b5f7551b7ccf2aa373b12cdaf7c2ff0a68",
+  "nativeHookAuditPassed": false
+}

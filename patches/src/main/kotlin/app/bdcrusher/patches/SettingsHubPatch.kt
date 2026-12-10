@@ -12,9 +12,9 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 internal val settingsHubPatch = bytecodePatch {
     extendWith("extensions/settings.mpe")
     execute {
-        if (packageMetadata.versionName != "48.0.4" || packageMetadata.versionCode != "2024800040")
-            throw PatchException("TikTok Interaction Add-ons requires original TikTok 48.0.4 (2024800040).")
-        val native="LX/0hio;"
+        if (packageMetadata.versionName != "48.1.3" || packageMetadata.versionCode != "2024801030")
+            throw PatchException("TikTok Interaction Add-ons requires original TikTok 48.1.3 (2024801030).")
+        val native="LX/0pRJ;"
         val haptic=classDefByOrNull(native) ?: throw PatchException("Native Favorites feedback class missing")
         if(haptic.methods.none {it.name=="<init>" && it.parameterTypes==listOf("Landroid/content/Context;")}
             || haptic.methods.none {it.name=="LIZ" && it.parameterTypes==listOf("I") && it.returnType=="V"})

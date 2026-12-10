@@ -1,0 +1,37 @@
+{
+  "selection": "both-extended",
+  "order": "hush-first",
+  "hushPatches": [
+    "AMOLED dark theme",
+    "Change app name",
+    "Hide feed save button",
+    "Keep the Favorites tab",
+    "Long-press controls",
+    "Look like the store app",
+    "Remember clear display",
+    "Settings"
+  ],
+  "apkSha256": "4836d67b9e7debea0fe4e760fbbb17e49059311eec3578ad05cb1984dd064a10",
+  "hushBundleSha256": "9550280174a7c921bcf324f3cc9d62ca339f28db8f1eecbd23e8e1903caf6489",
+  "addonSha256": "66bf5d608288addedb71a5eb5f992f748a958b45308bf3b61c8c15c26f3225eb",
+  "androidDeviceTested": false,
+  "addOnPatches": [
+    "Enhanced collection popup",
+    "Sound button actions"
+  ],
+  "externalPackageFilter": "com.zhiliaoapp.musically",
+  "excludedOtherPackagePatches": [
+    "Dark mode"
+  ],
+  "result": "FAIL: combined patch execution",
+  "failures": [
+    {
+      "patch": "Enhanced collection popup",
+      "error": "app.morphe.patcher.patch.PatchException: Collections add-on: unsupported field LX/0CMk;-\u003eLIZJ\r\n\tat app.collectionsaddon.patches.CollectionsPatchKt.field(CollectionsPatch.kt:43)\r\n\tat app.collectionsaddon.patches.CollectionsPatchKt.enhancedCollectionsPatch$lambda$0$0(CollectionsPatch.kt:201)\r\n\tat app.morphe.patcher.patch.Patch.execute(Patch.kt:160)\r\n\tat app.morphe.patcher.patch.BytecodePatch.execute$morphe_patcher(Patch.kt:357)\r\n"
+    },
+    {
+      "patch": "Sound button actions",
+      "error": "app.morphe.patcher.patch.PatchException: Sound actions add-on: unsupported Lcom/ss/android/ugc/aweme/feed/assem/music/VideoMusicCoverAssem;-\u003eX1; requires original TikTok 48.1.3 and compatible HushFeed Settings (targeted against 0.87.0).\r\n\tat app.soundaddon.patches.SoundPatchKt.find(SoundPatch.kt:31)\r\n\tat app.soundaddon.patches.SoundPatchKt.soundButtonActionsPatch$lambda$0$0(SoundPatch.kt:59)\r\n\tat app.morphe.patcher.patch.Patch.execute(Patch.kt:160)\r\n\tat app.morphe.patcher.patch.BytecodePatch.execute$morphe_patcher(Patch.kt:357)\r\n"
+    }
+  ]
+}

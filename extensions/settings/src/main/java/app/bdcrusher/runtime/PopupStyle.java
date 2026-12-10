@@ -45,9 +45,9 @@ public final class PopupStyle {
     public static int sheetColor(Context context,int fallback) {
         TypedValue value=new TypedValue();
         try {
-            // Original 48.0.4: a2a routes through dark ail or light axx.
-            if("a2a".equals(context.getResources().getResourceEntryName(0x7f0603e8))
-                && context.getTheme().resolveAttribute(0x7f0603e8,value,true)) {
+            // Original 48.1.3: a2c routes through dark ain or light axz.
+            if("a2c".equals(context.getResources().getResourceEntryName(0x7f0603ea))
+                && context.getTheme().resolveAttribute(0x7f0603ea,value,true)) {
                 if(value.type>=TypedValue.TYPE_FIRST_COLOR_INT && value.type<=TypedValue.TYPE_LAST_COLOR_INT) {
                     if(Color.alpha(value.data)==255) return value.data;
                 } else if(value.resourceId!=0) {

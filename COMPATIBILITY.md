@@ -1,5 +1,8 @@
 # Compatibility report
 
+## 0.12.0-beta.1 — TikTok 48.1.3 and HushFeed 0.87.0
+
+Original global TikTok **48.1.3 / 2024801030** with **HushFeed 0.87.0 Settings**. The minimum supported engine for this combination is **Patcher 2.8.2** in **Morphe Manager 2.10.2**. Collection popup uses HushFeed’s current settings components and has one inline slider with Off and 1–20. The native collection and Sound contracts are updated for the supplied APK. Both add-ons compiled with all 161 global HushFeed patches in both source orders on 2.8.2. See the [exact verification report](verification/reports/tiktok-4813-port-verification.md) for hashes, checked engines and device limits.
 ## 0.11.0-beta.1 — TikTok 48.0.4 and HushFeed 0.86.0
 
 Target is original global TikTok `com.zhiliaoapp.musically` **48.0.4 / 2024800040** with [HushFeed 0.86.0 Settings](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.86.0). Minimum Morphe Manager **2.8.0** or Morphe Desktop **2.4.0**, both with Patcher **2.6.0**. The beta is available through the Morphe dev feed or local import.

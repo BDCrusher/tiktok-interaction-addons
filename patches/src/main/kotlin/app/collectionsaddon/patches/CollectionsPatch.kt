@@ -20,11 +20,11 @@ private const val B = "Lapp/collectionsaddon/runtime/HostBridge;"
 private const val CALLBACK = "Lapp/collectionsaddon/runtime/NativeCallback;"
 private const val RESPONSE = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionListResponse;"
 private const val DETAIL = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionDetail;"
-private const val OWNER = "LX/0waF;"
-private const val PANEL = "LX/0waH;"
-private const val ROW = "LX/0waG;"
-private const val PENDING = "LX/0BGT;"
-private const val TAKE_OWNER = "LX/07we;"
+private const val OWNER = "LX/0hoF;"
+private const val PANEL = "LX/0hoG;"
+private const val ROW = "LX/0hoE;"
+private const val PENDING = "LX/0CMk;"
+private const val TAKE_OWNER = "LX/0AK3;"
 private const val TAKE_METHOD = "LLFZ"
 private const val HUSH = "Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
 
@@ -105,8 +105,8 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("cancel", 1, """
-        check-cast p0, LX/03Uw;
-        invoke-interface {p0}, LX/03Uw;->dispose()V
+        check-cast p0, LX/03Cw;
+        invoke-interface {p0}, LX/03Cw;->dispose()V
         return-void
     """)
     body("render", 2, """
@@ -129,14 +129,14 @@ private fun BytecodePatchContext.bindBridge() {
     """)
     body("clearPending", 1, """
         const/4 v0, 0
-        sput-boolean v0, $PENDING->LIZJ:Z
-        sput-object v0, $PENDING->LIZIZ:$PANEL
+        sput-boolean v0, $PENDING->LIZIZ:Z
+        sput-object v0, $PENDING->LIZ:$PANEL
         return-void
     """)
     body("load", 20, """
-        new-instance v10, LX/0IpT;
-        invoke-direct {v10}, LX/0IpT;-><init>()V
-        iget-object v0, v10, LX/0IpT;->LLJJIJIL:LX/0IpX;
+        new-instance v10, LX/0LuS;
+        invoke-direct {v10}, LX/0LuS;-><init>()V
+        iget-object v0, v10, LX/0LuS;->LLJJIJIL:LX/0LuW;
         move-wide/from16 v1, p1
         const/4 v3, 0
         const/4 v4, 0x1
@@ -147,23 +147,23 @@ private fun BytecodePatchContext.bindBridge() {
         check-cast v10, $OWNER
         iget-boolean v8, v10, $OWNER->LLJJJ:Z
         const/4 v9, 0x1
-        invoke-virtual/range {v0 .. v9}, LX/0IpX;->LLJL(JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZZ)LX/07Si;
+        invoke-virtual/range {v0 .. v9}, LX/0LuW;->LLJJJJLIIL(JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZZ)LX/05yZ;
         move-result-object v0
-        invoke-static {}, LX/052Y;->LIZ()LX/04HD;
+        invoke-static {}, LX/08Jf;->LIZ()LX/04lj;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03BG;->LJLIL(LX/04HD;)LX/04p3;
+        invoke-virtual {v0, v1}, LX/03Ip;->LJLILLLLZI(LX/04lj;)LX/08h0;
         move-result-object v0
-        invoke-static {}, LX/04Dt;->LIZIZ()LX/04HD;
+        invoke-static {}, LX/08lJ;->LIZIZ()LX/04lj;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03BG;->LJJLIIIIJ(LX/04HD;)LX/05nq;
+        invoke-virtual {v0, v1}, LX/03Ip;->LJJLIIIJ(LX/04lj;)LX/09yi;
         move-result-object v0
         move-object/from16 v1, p3
         move-object/from16 v2, p4
-        invoke-virtual {v0, v1, v2}, LX/03BG;->LJL(LX/03Jv;LX/03Jv;)LX/03Uw;
+        invoke-virtual {v0, v1, v2}, LX/03Ip;->LJLI(LX/03DP;LX/03DP;)LX/03Cw;
         move-result-object v0
         return-object v0
     """)
-    mutableClassDefBy(CALLBACK).interfaces.add("LX/03Jv;")
+    mutableClassDefBy(CALLBACK).interfaces.add("LX/03DP;")
 }
 
 @Suppress("unused")
@@ -176,15 +176,15 @@ val enhancedCollectionsPatch = bytecodePatch(
     compatibleWith(Compatibility(
         name = "TikTok", packageName = "com.zhiliaoapp.musically", appIconColor = 0xFE2C55,
         signatures = setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"),
-        targets = listOf(AppTarget(version = "48.0.4", versionCodes = mapOf(
-            SupportedAbi.ARM64_V8A to 2024800040, SupportedAbi.ARMEABI_V7A to 2024800040),
+        targets = listOf(AppTarget(version = "48.1.3", versionCodes = mapOf(
+            SupportedAbi.ARM64_V8A to 2024801030, SupportedAbi.ARMEABI_V7A to 2024801030),
             isExperimental = true, minSdk = 23)),
     ))
     extendWith("extensions/collections.mpe")
     dependsOn(settingsHubPatch)
     execute {
-        if (packageMetadata.versionName != "48.0.4" || packageMetadata.versionCode != "2024800040")
-            throw PatchException("Collections add-on supports original TikTok 48.0.4 (2024800040) only.")
+        if (packageMetadata.versionName != "48.1.3" || packageMetadata.versionCode != "2024801030")
+            throw PatchException("Collections add-on supports original TikTok 48.1.3 (2024801030) only.")
         // The native trace/cap moved out of accept into our rendering frame. Detect that
         // frame before original-body fingerprints, so duplicate selection has a useful error.
         if (mutableClassDefBy(OWNER).methods.any { it.name == "bdcrusherRenderResponse" })
@@ -197,15 +197,15 @@ val enhancedCollectionsPatch = bytecodePatch(
         field(RESPONSE, "hasMore", "Ljava/lang/Boolean;")
         field(RESPONSE, "pinSection", "Ljava/util/List;")
         field(RESPONSE, "total", "Ljava/lang/Long;")
-        field("LX/0IpT;", "LLJJIJIL", "LX/0IpX;")
-        field(PENDING, "LIZJ", "Z")
-        field(PENDING, "LIZIZ", PANEL)
+        field("LX/0LuS;", "LLJJIJIL", "LX/0LuW;")
+        field(PENDING, "LIZIZ", "Z")
+        field(PENDING, "LIZ", PANEL)
         field(DETAIL, "id", "Ljava/lang/String;")
         field(ROW, "LLJJIJIL", "Landroid/view/View;")
         // TikTok clips native row hit rectangles and maps them to raw screen
         // coordinates. Keep that complete stock path for enhanced and disabled modes.
-        val hit = method(PANEL, "LJJLL", listOf("I", "I", "Landroid/view/View;"))
-        if (hit.returnType != "Z" || !hit.calls("Landroid/view/View;", "getGlobalVisibleRect") ||
+        val hit = method(PANEL, "LJJLL", listOf("I", "I"))
+        if (hit.returnType != "Landroid/view/View;" || !hit.calls("Landroid/view/View;", "getGlobalVisibleRect") ||
             !hit.calls("Landroid/view/View;", "getLocationOnScreen") ||
             !hit.calls("Landroid/view/View;", "getLocationInWindow") ||
             !hit.calls("Landroid/graphics/Rect;", "offset") || !hit.calls("Landroid/graphics/Rect;", "contains"))
@@ -232,14 +232,14 @@ val enhancedCollectionsPatch = bytecodePatch(
             val take = caps[1]
             val takeCall = take.value as FiveRegisterInstruction
             val takeRegister = takeCall.registerD
-            if (pinProbe.registerC != 3 || pinProbe.registerD != 8 ||
+            if (pinProbe.registerC != 3 || pinProbe.registerD != 9 ||
                 (instructions[caps[0].index - 1] as? NarrowLiteralInstruction)?.narrowLiteral != 3 ||
-                takeCall.registerC != 1 || takeRegister != 8)
+                takeCall.registerC != 1 || takeRegister != 9)
                 throw PatchException("Collections native row/pin count registers changed")
             val listRead = instructions[take.index - 2]
             val listReadRef = listRead.ref() as? FieldReference
             if (listRead.opcode != Opcode.IGET_OBJECT || listReadRef?.definingClass != PANEL ||
-                listReadRef?.name != "LLJLLL" || (listRead as TwoRegisterInstruction).let { it.registerA != 1 || it.registerB != 7 })
+                listReadRef?.name != "LLJLLL" || (listRead as TwoRegisterInstruction).let { it.registerA != 1 || it.registerB != 10 })
                 throw PatchException("Collections native row source fingerprint failed")
             val compare = instructions.withIndex().singleOrNull {
                 it.value.opcode == Opcode.IF_LT && (it.value as TwoRegisterInstruction).let { comparison ->
@@ -250,27 +250,27 @@ val enhancedCollectionsPatch = bytecodePatch(
             if ((previous as? NarrowLiteralInstruction)?.narrowLiteral != 4 || (previous as? OneRegisterInstruction)?.registerA != 1)
                 throw PatchException("Collections native More constant changed")
             val content = instructions.withIndex().singleOrNull {
-                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02HX;" &&
+                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02I8;" &&
                     ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;") && ref.returnType == "V" } == true
             } ?: throw PatchException("Collections content installation fingerprint failed")
             val contentCall = content.value as FiveRegisterInstruction
-            if (contentCall.registerC != 7 || contentCall.registerD != 6)
+            if (contentCall.registerC != 10 || contentCall.registerD != 6)
                 throw PatchException("Collections content registers changed")
             val assign = instructions.withIndex().single { (it.value.ref() as? FieldReference)?.let { ref ->
                 ref.definingClass == PANEL && ref.name == "LLJLLL" && it.value.opcode == Opcode.IPUT_OBJECT
             } == true }
             val list = assign.value as TwoRegisterInstruction
-            if (list.registerA != 3 || list.registerB != 7 || !(assign.index < content.index && content.index < take.index && take.index < compare.index))
+            if (list.registerA != 3 || list.registerB != 10 || !(assign.index < content.index && content.index < take.index && take.index < compare.index))
                 throw PatchException("Collections native list/render anchors changed")
-            replaceInstruction(content.index, "invoke-static {v7, v6}, $R->install(Landroid/app/Dialog;Landroid/view/View;)V")
+            replaceInstruction(content.index, "invoke-static {v10, v6}, $R->install(Landroid/app/Dialog;Landroid/view/View;)V")
             // The original response argument remains live and untouched in p1; do not infer
             // hasMore from the new merged list, whose identity differs from response.items.
             val edits = listOf(compare.index to """
                 move-object/from16 v1, p1
-                invoke-static {v7, v1}, $R->thresholdForResponse(Landroid/app/Dialog;Ljava/lang/Object;)I
+                invoke-static {v10, v1}, $R->thresholdForResponse(Landroid/app/Dialog;Ljava/lang/Object;)I
                 move-result v1
             """, take.index to """
-                invoke-static {v7}, $R->count(Landroid/app/Dialog;)I
+                invoke-static {v10}, $R->count(Landroid/app/Dialog;)I
                 move-result v$takeRegister
             """)
             for ((index, text) in edits.sortedByDescending { it.first }) addInstructions(index, text)
@@ -284,7 +284,7 @@ val enhancedCollectionsPatch = bytecodePatch(
         mutableClassDefBy(OWNER).methods.single { it.name == "bdcrusherRenderResponse" }.apply {
             accessFlags = (accessFlags and 2.inv()) or 1
         }
-        method(PANEL, "LJJLJLI", listOf("Landroid/view/MotionEvent;")).apply {
+        method(PANEL, "LJJZ", listOf("Landroid/view/MotionEvent;")).apply {
             if (returnType != "Z" || !calls(PANEL, "LJJLL") ||
                 !calls("Landroid/view/MotionEvent;", "getActionMasked"))
                 throw PatchException("Collections native touch dispatcher fingerprint failed")
@@ -298,15 +298,22 @@ val enhancedCollectionsPatch = bytecodePatch(
             """, ExternalLabel("stock_touch", original))
         }
         method(PANEL, "dismiss", emptyList()).addInstructions(0, "invoke-static/range {p0 .. p0}, $R->release(Landroid/app/Dialog;)V")
-        method(PANEL, "LJJLJ", listOf("Landroid/view/View;", "Z")).apply {
-            if (implementation!!.registerCount < 4) throw PatchException("Collections pressed-state fingerprint failed")
-            val original = implementation!!.instructions.first()
-            addInstructionsWithLabels(0, """
-                invoke-static/range {p0 .. p2}, $R->pressed(Landroid/app/Dialog;Landroid/view/View;Z)Z
+        method(PANEL, "LJJZZI", listOf("I", "I")).apply {
+            val instructions = implementation!!.instructions.toList()
+            val highlight = instructions.withIndex().singleOrNull { (_, instruction) ->
+                val ref = instruction.ref() as? MethodReference
+                ref?.definingClass == ROW && ref.name == "LIZ" && ref.parameterTypes.isEmpty()
+            } ?: throw PatchException("Collections native row highlight fingerprint failed")
+            val call = highlight.value as? FiveRegisterInstruction
+            if (implementation!!.registerCount != 7 || call?.registerC != 3 ||
+                instructions.getOrNull(highlight.index + 1)?.opcode != Opcode.RETURN_VOID)
+                throw PatchException("Collections native highlight registers changed")
+            addInstructionsWithLabels(highlight.index, """
+                const/4 v0, 0x1
+                invoke-static {p0, v3, v0}, $R->pressed(Landroid/app/Dialog;Landroid/view/View;Z)Z
                 move-result v0
-                if-eqz v0, :stock_pressed
-                return-void
-            """, ExternalLabel("stock_pressed", original))
+                if-nez v0, :highlight_done
+            """, ExternalLabel("highlight_done", instructions[highlight.index + 1]))
         }
     }
     finalize {
@@ -314,7 +321,6 @@ val enhancedCollectionsPatch = bytecodePatch(
         val fragment = classDefByOrNull(HUSH) ?: throw PatchException("Collections add-on requires compatible HushFeed Settings selected in the same run. No HushFeed code is bundled by this add-on.")
         val pause = method("Lapp/morphe/extension/shared/settings/HushfeedPause;", "isPaused", emptyList())
         if (pause.returnType != "Z") throw PatchException("Unsupported HushFeed pause integration")
-        method("Lapp/morphe/extension/tiktok/settings/preference/SettingsUi;", "styleStandardAlertDialog", listOf("Landroid/app/AlertDialog;"))
         method("Lapp/morphe/extension/tiktok/settings/preference/SettingsUi;", "syncDarkMode", listOf("Landroid/content/Context;"))
         method("Lapp/morphe/extension/tiktok/settings/preference/SettingsMenuPreference;", "<init>", listOf(
             "Landroid/content/Context;", "Ljava/lang/String;", "Ljava/lang/String;",
@@ -324,7 +330,7 @@ val enhancedCollectionsPatch = bytecodePatch(
         // signatures at patch time, rather than leaving an entry that crashes on opening.
         for (type in listOf("Lapp/collectionsaddon/runtime/SettingsEntry;",
                 "Lapp/collectionsaddon/runtime/CollectionSettingsFragment;",
-                "Lapp/collectionsaddon/runtime/CollectionSettingsFragment\$OptionsDialog;")) {
+                "Lapp/collectionsaddon/runtime/CollectionSettingsFragment\$CountPreference;")) {
             for (ownMethod in classDefBy(type).methods) {
                 for (instruction in ownMethod.implementation?.instructions ?: emptyList()) {
                     val ref = instruction.ref() as? MethodReference ?: continue

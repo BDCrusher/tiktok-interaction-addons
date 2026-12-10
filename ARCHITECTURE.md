@@ -12,9 +12,9 @@ The section discovers the two optional adapter classes by their fixed names. An 
 
 The flat home entry goes immediately after section_interface. If absent, it follows the last available Your feed route (feed_filter/feed_navigation/playback/screen_time), using untranslated keys. With no feed routes, a compact Personal add-ons heading and entry precede Hushfeed's own heading, or append safely if that heading is absent. Existing row identities/order and negative header/search/quick-setup orders are preserved. New headings are inserted only after assigning row orders so PreferenceGroup's binary insertion never sees an unsorted list. The old Customize/hub_* placement is not used. Other HushFeed versions are not claimed compatible; preferences/defaults are unchanged.
 
-`CollectionSettingsFragment` uses HushFeed's existing fragment container/back stack and public header/card/palette helpers. CountSlider lives directly inside its Popup card, saves each user change immediately and pulses native Favorites feedback. Silent refresh/reset does not pulse. Reset/About remain restorable DialogFragments; a legacy count-dialog branch can restore an already-open old dialog but no current setting opens it. View references are released on destruction; preference names and defaults are unchanged.
+`CollectionSettingsFragment` uses HushFeed's existing fragment container/back stack and public header/card/palette helpers. The inline slider saves each change and requests native Favorites feedback. Off uses the existing enable preference, and 1–20 enables the popup at the selected count.
 
-## Native hooks for 48.0.4
+## Native hooks for 48.1.3
 
 | Host boundary | Change |
 | --- | --- |
@@ -42,7 +42,7 @@ More uses both list size and native `hasMore`; a bounded weak identity record av
 
 Both open menus call HushFeed’s released `GlassSheets.track`. HushFeed owns the tint, opacity and corners. Collections registers its native dialog window so HushFeed can apply its window blur when available. Sound registers the single opaque surface in its existing non-focusable popup and uses the glass tint and rim. HushFeed restores the theme surface when glass is disabled.
 
-The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.0.4 APK’s `attr/a2a` token (`0x7f0603e8`). HushFeed’s AMOLED patch changes dark `ail` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
+The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.1.3 APK’s `attr/a2c` token (`0x7f0603ea`). HushFeed’s AMOLED patch changes dark `ain` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
 
 The content is measured against usable window space and capped at 60% height. Long content is wrapped in a ScrollView; anchors are clamped inside the screen. Moving beyond touch slop sends native ACTION_CANCEL before consuming scroll/release, so the native pressed row cannot be saved on that release. Offscreen clipped rows cannot be selected by screen-coordinate hit testing. Native callbacks, thumbnail construction and short-list selection remain in TikTok.
 
@@ -62,15 +62,15 @@ Production identity delegates to native track and music getters; the injectable 
 
 ## Shared popup style and TikTok sound saving
 
-`PopupStyle` centralizes the live `a2a` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
+`PopupStyle` centralizes the live `a2c` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
 
-The 48.0.4 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
+The 48.1.3 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
 
 Sound rows use native-equivalent width/highlight/haptics. Hover offsets clipped root-local rectangles by the PopupWindow root screen origin before comparing raw touch coordinates. Programmatic state refresh and repeated hovering within one row do not emit number/row-change haptics. Real vibration remains subject to native HushFeed/device settings.
 
 ## Privacy and scope
 
-The inline collection-count SeekBar has 20 Canvas ticks on API 23, native tinting, a live 1–20 value and immediate saving on user changes. Tick locations mirror in RTL; accessibility range/actions map native zero-based progress to 1–20. Haptics follow native Favorites preferences/system restrictions. API lint/simulations are not physical accessibility/pixel acceptance.
+The inline collection slider draws ticks from Off through 20 on API 23, uses HushFeed’s accent, and saves user changes immediately. Tick locations mirror in RTL. The native accessibility range is 0–20. Haptics follow native Favorites preferences/system restrictions. API lint/simulations are not physical accessibility/pixel acceptance.
 
 No new manifest permission, telemetry, third-party endpoint, borrowed credential, or private authentication extraction. Collection pagination sends only what TikTok's native loader already requires, through the existing app session. The add-on owns no playback/download/filter/privacy/navigation logic. HushFeed preferences are neither reset nor migrated. Its backup/export does not automatically include this separate preference file.
 

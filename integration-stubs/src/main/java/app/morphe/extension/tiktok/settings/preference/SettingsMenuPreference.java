@@ -13,6 +13,8 @@ public class SettingsMenuPreference extends PreferenceGroup {
         super(context, null); setTitle(title); setSummary(summary); setOnPreferenceClickListener(listener);
     }
     public void setCompact(boolean compact) {}
+    public void setTileColor(int color) {}
+    public void setOpensPage(boolean opensPage) {}
     public void setExpandable(boolean value) {
         expandable = value;
         if (!value) expanded = false;

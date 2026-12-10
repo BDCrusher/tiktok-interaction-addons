@@ -13,7 +13,7 @@ public final class SettingsEntry implements SettingsHub.Feature {
         SettingsHub.install(host,context,screen);
     }
     static int changedCount(Context context) {
-        return (Preferences.enabled(context) ? 0 : 1) + (Preferences.count(context) == 5 ? 0 : 1);
+        return Preferences.enabled(context) && Preferences.count(context) == Policy.DEFAULT_COUNT ? 0 : 1;
     }
     public static void refresh(Fragment host) {
         SettingsHub.refresh(host);

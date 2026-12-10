@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.12.0-beta.1] - 2026-12-10
+
+- Ported both add-ons to original TikTok 48.1.3 and HushFeed 0.87.0.
+- Used HushFeed’s current card, header and row components. Collection settings show a short explanation and one slider with Off and 1–20.
+- Updated native Favorites paging, popup highlight, Sound save bindings and the opaque sheet color token.
+
 ## [0.11.0-beta.1] - 2026-12-02
 
 - Port Favorites collection loading, disc gestures and TikTok’s native sound-save flow to global TikTok 48.0.4 with HushFeed 0.86.0.

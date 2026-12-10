@@ -11,6 +11,7 @@ import android.widget.Toast;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
+import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,6 +69,7 @@ public final class SettingsHub {
         PreferenceGroup entry = menu;
         entry.setKey(KEY);
         menu.setCompact(true);
+        menu.setTileColor(SettingsUi.accent());
         menu.setExpandable(!list);
         entry.setSelectable(!list);
         List<Preference> rows = new ArrayList<>();
@@ -90,7 +92,12 @@ public final class SettingsHub {
             rows.add(insertion++,personalHeading);
         }
         rows.add(insertion,entry);
-        int order=0; for(Preference row:rows) if(row.getOrder()>=0) row.setOrder(order++);
+        // Preserve HushFeed 0.87's reserved search and footer order ranges.
+        int order = 10_000;
+        for (Preference row : rows) {
+            if ((row.getOrder() >= 0 && row.getOrder() < 30_000) || row == entry || row == personalHeading)
+                row.setOrder(order++);
+        }
         if(personalHeading!=null) screen.addPreference(personalHeading);
         screen.addPreference(entry);
         for (Slot slot : features()) {
@@ -100,6 +107,7 @@ public final class SettingsHub {
                     return true;
                 });
             route.setCompact(true);
+            route.setOpensPage(true);
             Preference child = route;
             child.setKey(slot.key);
             child.setEnabled(slot.feature != null);

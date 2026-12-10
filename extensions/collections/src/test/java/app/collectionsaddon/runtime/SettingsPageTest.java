@@ -1,7 +1,6 @@
 package app.collectionsaddon.runtime;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Fragment;
 import android.os.Bundle;
 import android.preference.Preference;
@@ -9,7 +8,6 @@ import android.preference.PreferenceFragment;
 import android.preference.PreferenceScreen;
 import android.widget.FrameLayout;
 import android.widget.ListView;
-import android.preference.SwitchPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsListAdapter;
 import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
@@ -75,12 +73,6 @@ public class SettingsPageTest {
         }
         throw new AssertionError("Missing row " + preference.getKey());
     }
-    private void click(CollectionSettingsFragment page, String key) {
-        ListView list = list(page);
-        int index = position(list, page.findPreference(key));
-        assertTrue(list.performItemClick(list.getAdapter().getView(index, null, list),
-            index, list.getAdapter().getItemId(index)));
-    }
     private CountSlider slider(CollectionSettingsFragment page) {
         ListView list = list(page);
         int index = position(list, page.findPreference("collections_addon.count"));
@@ -98,32 +90,34 @@ public class SettingsPageTest {
         Activity activity = activity(); Host host = host(activity); CollectionSettingsFragment page = page(activity, host);
         assertNotNull(page.getView().findViewWithTag("hushfeed_page_header"));
         assertEquals(1, activity.getFragmentManager().getBackStackEntryCount());
-        click(page, "collections_addon.enabled");
+        CountSlider slider = slider(page);
+        for (int step = 0; step < 5; step++) {
+            slider.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_LEFT,
+                new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT));
+        }
         assertFalse(Preferences.enabled(activity));
-        assertFalse(page.findPreference("collections_addon.count").isEnabled());
+        assertTrue(page.findPreference("collections_addon.count").isEnabled());
         activity.getFragmentManager().popBackStackImmediate();
         assertSame(host, activity.getFragmentManager().findFragmentById(1234));
         assertTrue(((SettingsMenuPreference) host.findPreference(SettingsEntry.KEY)).isExpanded());
         assertTrue(host.findPreference(SettingsEntry.KEY).getSummary().toString().contains("1 changed"));
     }
-    @Test public void resetNeedsConfirmationAndNeverClearsHostPreferences() {
-        Activity activity = activity(); Host host = host(activity); Preferences.save(activity, false, 12);
-        activity.getSharedPreferences("host", 0).edit().putInt("sentinel", 77).commit();
-        CollectionSettingsFragment page = page(activity, host);
-        click(page, "collections_addon.reset");
-        activity.getFragmentManager().executePendingTransactions();
-        AlertDialog dialog = (AlertDialog) ((android.app.DialogFragment) activity.getFragmentManager().findFragmentByTag(CollectionSettingsFragment.DIALOG_TAG)).getDialog();
+    @Test public void disabledPreferenceOpensAtOffAndCanBeReenabled() {
+        Activity activity = activity();
+        Preferences.save(activity, false, 12);
+        CollectionSettingsFragment page = page(activity, host(activity));
+        CountSlider slider = slider(page);
+        assertEquals(0, slider.value());
         assertEquals(12, Preferences.count(activity));
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-        assertTrue(Preferences.enabled(activity)); assertEquals(5, Preferences.count(activity));
-        assertEquals(77, activity.getSharedPreferences("host", 0).getInt("sentinel", 0));
-        assertTrue(page.findPreference("collections_addon.count").isEnabled());
+        assertTrue(slider.getContentDescription().toString().contains("Off"));
+        slider.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+            new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_RIGHT));
+        assertTrue(Preferences.enabled(activity));
+        assertEquals(1, Preferences.count(activity));
     }
     @Test public void sliderIsInlineAndKeyboardChangesSaveWithoutOpeningDialog() {
         Activity activity = activity(); CollectionSettingsFragment page = page(activity, host(activity));
         assertFalse(page.findPreference("collections_addon.count").isSelectable());
-        assertNull(activity.getFragmentManager().findFragmentByTag(CollectionSettingsFragment.DIALOG_TAG));
         CountSlider slider=slider(page); assertNotNull(slider);
         assertTrue(slider.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_RIGHT,new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_RIGHT)));
         assertEquals(6,Preferences.count(activity)); assertEquals(6,slider.value());
@@ -132,19 +126,19 @@ public class SettingsPageTest {
         slider.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_RIGHT,new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_RIGHT));
         assertEquals(2,Feedback.pulses); slider.value(8); assertEquals(2,Feedback.pulses); // Programmatic refresh is silent.
     }
-    @Test public void pageUsesHostListRendererAndPlatformSwitchPreference() {
+    @Test public void pageUsesHostListRendererAndOneSliderRow() {
         Activity activity = activity(); activity.getResources().getConfiguration().fontScale = 2;
         CollectionSettingsFragment page = page(activity, host(activity));
         ListView list = list(page);
         assertTrue(list.getAdapter() instanceof SettingsListAdapter);
         assertTrue(list.getItemsCanFocus());
-        assertTrue(page.findPreference("collections_addon.enabled") instanceof SwitchPreference);
+        assertEquals(1, page.getPreferenceScreen().getPreferenceCount());
         assertNotNull(slider(page));
     }
-    @Test public void changedCountTracksBothSettingsNotEnabledState() {
+    @Test public void changedCountTracksTheSingleSlider() {
         Activity activity = activity(); assertEquals(0, SettingsEntry.changedCount(activity));
         Preferences.save(activity, true, 6); assertEquals(1, SettingsEntry.changedCount(activity));
-        Preferences.save(activity, false, 6); assertEquals(2, SettingsEntry.changedCount(activity));
+        Preferences.save(activity, false, 6); assertEquals(1, SettingsEntry.changedCount(activity));
         Preferences.reset(activity); assertEquals(0, SettingsEntry.changedCount(activity));
     }
     @Test public void activityRecreationRestoresInlineSliderSavedCount() {
@@ -158,20 +152,20 @@ public class SettingsPageTest {
         assertTrue(activity.getFragmentManager().findFragmentById(1234) instanceof CollectionSettingsFragment);
         page=(CollectionSettingsFragment)activity.getFragmentManager().findFragmentById(1234);
         slider=slider(page);
-        assertEquals(14,slider.value()); assertNull(activity.getFragmentManager().findFragmentByTag(CollectionSettingsFragment.DIALOG_TAG));
+        assertEquals(14,slider.value());
         assertEquals(14, Preferences.count(activity));
     }
-    @Test public void integerSliderHasTwentyStopsAndRtlMirrorsTicks() {
+    @Test public void integerSliderIncludesOffAndRtlMirrorsTicks() {
         Activity activity = activity(); CountSlider slider = new CountSlider(activity);
         activity.getApplicationInfo().flags |= android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL;
         activity.getApplicationInfo().targetSdkVersion = 28;
         slider.setPadding(12,0,12,0); slider.layout(0,0,320,60);
-        assertEquals(19,slider.getMax());
-        for(int count=1;count<=20;count++) { slider.value(count); assertEquals(count,slider.value()); }
-        slider.value(-3); assertEquals(1,slider.value()); slider.value(100); assertEquals(20,slider.value());
-        assertEquals(12f,slider.tickX(0),.01f); assertEquals(308f,slider.tickX(19),.01f);
-        for(int i=1;i<20;i++) assertTrue(slider.tickX(i)>slider.tickX(i-1));
+        assertEquals(20,slider.getMax());
+        for(int count=0;count<=20;count++) { slider.value(count); assertEquals(count,slider.value()); }
+        slider.value(-3); assertEquals(0,slider.value()); slider.value(100); assertEquals(20,slider.value());
+        assertEquals(12f,slider.tickX(0),.01f); assertEquals(308f,slider.tickX(20),.01f);
+        for(int i=1;i<=20;i++) assertTrue(slider.tickX(i)>slider.tickX(i-1));
         slider.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
-        assertEquals(308f,slider.tickX(0),.01f); assertEquals(12f,slider.tickX(19),.01f);
+        assertEquals(308f,slider.tickX(0),.01f); assertEquals(12f,slider.tickX(20),.01f);
     }
 }
