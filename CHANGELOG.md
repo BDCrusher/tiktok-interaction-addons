@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.0-beta.1] - 2026-12-13
+
+- Port Favorites and Sound to global TikTok 48.2.1 and HushFeed 0.88.0.
+- Keep the inline Off/1–20 slider, native HushFeed settings and glass menus.
+- Build against Patcher 2.9.0, used by Morphe Manager 2.11.0 and 2.12.0-dev.1.
+
 ## [0.12.0-beta.1] - 2026-12-10
 
 - Ported both add-ons to original TikTok 48.1.3 and HushFeed 0.87.0.

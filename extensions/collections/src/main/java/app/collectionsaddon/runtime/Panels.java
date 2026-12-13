@@ -37,7 +37,7 @@ final class Panels {
         }
     }
     static int resolve(Context context, String attr, int fallback) {
-        return "a2a".equals(attr) ? PopupStyle.sheetColor(context, fallback) : fallback;
+        return PopupStyle.SHEET_SURFACE_NAME.equals(attr) ? PopupStyle.sheetColor(context, fallback) : fallback;
     }
     static int background(Context context) {
         return PopupStyle.background(context);

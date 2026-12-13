@@ -15,6 +15,8 @@ import java.util.WeakHashMap;
 
 /** Shared appearance/feedback, independent of either feature's runtime. */
 public final class PopupStyle {
+    public static final String SHEET_SURFACE_NAME = "a2o";
+    private static final int SHEET_SURFACE_ID = 0x7f0603eb;
     private static final Map<Resources, Width> WIDTHS = new WeakHashMap<>();
     private static final class Width {
         final int pixels, screen, density, direction, font;
@@ -33,7 +35,7 @@ public final class PopupStyle {
     }
     public static int width(Context context, int available) {
         Resources r=context.getResources(); Width sample=WIDTHS.get(r);
-        // Native quick-favorite layout ign has a 212 dp max width; prefer actual observed width.
+        // Use the native quick-favorite width when it has been measured.
         int desired=sample!=null && sample.matches(r) ? sample.pixels : Math.round(212*r.getDisplayMetrics().density);
         return Math.max(1,Math.min(available,desired));
     }
@@ -45,9 +47,9 @@ public final class PopupStyle {
     public static int sheetColor(Context context,int fallback) {
         TypedValue value=new TypedValue();
         try {
-            // Original 48.1.3: a2c routes through dark ain or light axz.
-            if("a2c".equals(context.getResources().getResourceEntryName(0x7f0603ea))
-                && context.getTheme().resolveAttribute(0x7f0603ea,value,true)) {
+            // TikTok 48.2.1 uses aj0 in dark mode and ayc in light mode.
+            if(SHEET_SURFACE_NAME.equals(context.getResources().getResourceEntryName(SHEET_SURFACE_ID))
+                && context.getTheme().resolveAttribute(SHEET_SURFACE_ID,value,true)) {
                 if(value.type>=TypedValue.TYPE_FIRST_COLOR_INT && value.type<=TypedValue.TYPE_LAST_COLOR_INT) {
                     if(Color.alpha(value.data)==255) return value.data;
                 } else if(value.resourceId!=0) {

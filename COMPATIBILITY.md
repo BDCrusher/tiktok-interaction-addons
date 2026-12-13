@@ -1,5 +1,11 @@
 # Compatibility report
 
+## 0.13.0-beta.1 — TikTok 48.2.1 and HushFeed 0.88.0
+
+Targets original global TikTok `com.zhiliaoapp.musically` **48.2.1 / 2024802010** with **HushFeed 0.88.0 Settings**. HushFeed requires Manager **2.11.0** or Desktop **2.7.0**. Manager **2.12.0-dev.1** uses the same Patcher **2.9.0**. [HushFeed release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.88.0)
+
+The settings pages retain the native header and rows, inline Off/1–20 slider and Sound switch. Favorites and Sound reuse HushFeed’s glass renderer. HushFeed’s new collection search on the full Add to collection sheet is supported alongside the quick popup. [Exact compatibility and device gaps](verification/reports/tiktok-4821-port-verification.md)
+
 ## 0.12.0-beta.1 — TikTok 48.1.3 and HushFeed 0.87.0
 
 Original global TikTok **48.1.3 / 2024801030** with **HushFeed 0.87.0 Settings**. The minimum supported engine for this combination is **Patcher 2.8.2** in **Morphe Manager 2.10.2**. Collection popup uses HushFeed’s current settings components and has one inline slider with Off and 1–20. The native collection and Sound contracts are updated for the supplied APK. Both add-ons compiled with all 161 global HushFeed patches in both source orders on 2.8.2. See the [exact verification report](verification/reports/tiktok-4813-port-verification.md) for hashes, checked engines and device limits.

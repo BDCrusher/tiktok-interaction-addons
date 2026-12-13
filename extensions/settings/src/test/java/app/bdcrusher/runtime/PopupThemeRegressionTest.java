@@ -18,7 +18,7 @@ import org.robolectric.shadow.api.Shadow;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 import static org.junit.Assert.*;
 
-/** The 48.1.3 sheet attribute and dark orange token from the original APK resource table. */
+/** The 48.2.1 sheet attribute and dark orange token from the original APK resource table. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=28, manifest=Config.NONE, shadows=PopupThemeRegressionTest.HostTheme.class)
 public class PopupThemeRegressionTest {
@@ -27,10 +27,10 @@ public class PopupThemeRegressionTest {
         @RealObject private Resources.Theme realTheme;
         static int sheet;
         @Implementation protected boolean resolveAttribute(int id, TypedValue out, boolean resolveRefs) {
-            if (id==0x7f0603e5 || id==0x7f0603ea) {
+            if (id==0x7f0603e8 || id==0x7f0603eb) {
                 out.type=TypedValue.TYPE_INT_COLOR_ARGB8;
-                // a28 -> aii is translucent orange; a2c -> ain is UISheetFlat1.
-                out.data=id==0x7f0603e5 ? 0x47fe7c02 : sheet;
+                // a2l -> aix is translucent orange. a2o -> aj0 is UISheetFlat1.
+                out.data=id==0x7f0603e8 ? 0x47fe7c02 : sheet;
                 out.resourceId=0;
                 return true;
             }
@@ -47,8 +47,8 @@ public class PopupThemeRegressionTest {
             | (night ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
         Resources resources=new Resources(activity.getAssets(),activity.getResources().getDisplayMetrics(),config) {
             @Override public String getResourceEntryName(int id) {
-                if(id==0x7f0603e5) return "a28";
-                if(id==0x7f0603ea) return "a2c";
+                if(id==0x7f0603e8) return "a2l";
+                if(id==0x7f0603eb) return "a2o";
                 return super.getResourceEntryName(id);
             }
         };

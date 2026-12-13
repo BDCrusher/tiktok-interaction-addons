@@ -20,12 +20,12 @@ private const val B = "Lapp/collectionsaddon/runtime/HostBridge;"
 private const val CALLBACK = "Lapp/collectionsaddon/runtime/NativeCallback;"
 private const val RESPONSE = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionListResponse;"
 private const val DETAIL = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionDetail;"
-private const val OWNER = "LX/0hoF;"
-private const val PANEL = "LX/0hoG;"
-private const val ROW = "LX/0hoE;"
-private const val PENDING = "LX/0CMk;"
-private const val TAKE_OWNER = "LX/0AK3;"
-private const val TAKE_METHOD = "LLFZ"
+private const val OWNER = "LX/1D3J;"
+private const val PANEL = "LX/1D3N;"
+private const val ROW = "LX/1D2r;"
+private const val PENDING = "LX/0NTL;"
+private const val TAKE_OWNER = "LX/0ALx;"
+private const val TAKE_METHOD = "LLI"
 private const val HUSH = "Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
 
 private fun Instruction.ref() = (this as? ReferenceInstruction)?.reference
@@ -105,8 +105,8 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("cancel", 1, """
-        check-cast p0, LX/03Cw;
-        invoke-interface {p0}, LX/03Cw;->dispose()V
+        check-cast p0, LX/03jx;
+        invoke-interface {p0}, LX/03jx;->dispose()V
         return-void
     """)
     body("render", 2, """
@@ -134,9 +134,9 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("load", 20, """
-        new-instance v10, LX/0LuS;
-        invoke-direct {v10}, LX/0LuS;-><init>()V
-        iget-object v0, v10, LX/0LuS;->LLJJIJIL:LX/0LuW;
+        new-instance v10, LX/0QPs;
+        invoke-direct {v10}, LX/0QPs;-><init>()V
+        iget-object v0, v10, LX/0QPs;->LLJJIJIL:LX/0QPw;
         move-wide/from16 v1, p1
         const/4 v3, 0
         const/4 v4, 0x1
@@ -147,23 +147,23 @@ private fun BytecodePatchContext.bindBridge() {
         check-cast v10, $OWNER
         iget-boolean v8, v10, $OWNER->LLJJJ:Z
         const/4 v9, 0x1
-        invoke-virtual/range {v0 .. v9}, LX/0LuW;->LLJJJJLIIL(JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZZ)LX/05yZ;
+        invoke-virtual/range {v0 .. v9}, LX/0QPw;->LLJJIJI(JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZZ)LX/05Wf;
         move-result-object v0
-        invoke-static {}, LX/08Jf;->LIZ()LX/04lj;
+        invoke-static {}, LX/0836;->LIZ()LX/03u5;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03Ip;->LJLILLLLZI(LX/04lj;)LX/08h0;
+        invoke-virtual {v0, v1}, LX/03VK;->LJLILLLLZI(LX/03u5;)LX/08aZ;
         move-result-object v0
-        invoke-static {}, LX/08lJ;->LIZIZ()LX/04lj;
+        invoke-static {}, LX/08aB;->LIZIZ()LX/03u5;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03Ip;->LJJLIIIJ(LX/04lj;)LX/09yi;
+        invoke-virtual {v0, v1}, LX/03VK;->LJJLIIIJ(LX/03u5;)LX/09bb;
         move-result-object v0
         move-object/from16 v1, p3
         move-object/from16 v2, p4
-        invoke-virtual {v0, v1, v2}, LX/03Ip;->LJLI(LX/03DP;LX/03DP;)LX/03Cw;
+        invoke-virtual {v0, v1, v2}, LX/03VK;->LJLI(LX/038x;LX/038x;)LX/03jx;
         move-result-object v0
         return-object v0
     """)
-    mutableClassDefBy(CALLBACK).interfaces.add("LX/03DP;")
+    mutableClassDefBy(CALLBACK).interfaces.add("LX/038x;")
 }
 
 @Suppress("unused")
@@ -176,15 +176,15 @@ val enhancedCollectionsPatch = bytecodePatch(
     compatibleWith(Compatibility(
         name = "TikTok", packageName = "com.zhiliaoapp.musically", appIconColor = 0xFE2C55,
         signatures = setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"),
-        targets = listOf(AppTarget(version = "48.1.3", versionCodes = mapOf(
-            SupportedAbi.ARM64_V8A to 2024801030, SupportedAbi.ARMEABI_V7A to 2024801030),
+        targets = listOf(AppTarget(version = "48.2.1", versionCodes = mapOf(
+            SupportedAbi.ARM64_V8A to 2024802010, SupportedAbi.ARMEABI_V7A to 2024802010),
             isExperimental = true, minSdk = 23)),
     ))
     extendWith("extensions/collections.mpe")
     dependsOn(settingsHubPatch)
     execute {
-        if (packageMetadata.versionName != "48.1.3" || packageMetadata.versionCode != "2024801030")
-            throw PatchException("Collections add-on supports original TikTok 48.1.3 (2024801030) only.")
+        if (packageMetadata.versionName != "48.2.1" || packageMetadata.versionCode != "2024802010")
+            throw PatchException("Collections add-on supports original TikTok 48.2.1 (2024802010) only.")
         // The native trace/cap moved out of accept into our rendering frame. Detect that
         // frame before original-body fingerprints, so duplicate selection has a useful error.
         if (mutableClassDefBy(OWNER).methods.any { it.name == "bdcrusherRenderResponse" })
@@ -197,7 +197,7 @@ val enhancedCollectionsPatch = bytecodePatch(
         field(RESPONSE, "hasMore", "Ljava/lang/Boolean;")
         field(RESPONSE, "pinSection", "Ljava/util/List;")
         field(RESPONSE, "total", "Ljava/lang/Long;")
-        field("LX/0LuS;", "LLJJIJIL", "LX/0LuW;")
+        field("LX/0QPs;", "LLJJIJIL", "LX/0QPw;")
         field(PENDING, "LIZIZ", "Z")
         field(PENDING, "LIZ", PANEL)
         field(DETAIL, "id", "Ljava/lang/String;")
@@ -250,7 +250,7 @@ val enhancedCollectionsPatch = bytecodePatch(
             if ((previous as? NarrowLiteralInstruction)?.narrowLiteral != 4 || (previous as? OneRegisterInstruction)?.registerA != 1)
                 throw PatchException("Collections native More constant changed")
             val content = instructions.withIndex().singleOrNull {
-                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02I8;" &&
+                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02Hu;" &&
                     ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;") && ref.returnType == "V" } == true
             } ?: throw PatchException("Collections content installation fingerprint failed")
             val contentCall = content.value as FiveRegisterInstruction

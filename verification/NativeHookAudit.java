@@ -15,13 +15,13 @@ public final class NativeHookAudit {
     private static final String SOUND = "Lapp/soundaddon/runtime/SoundRuntime;";
     private static final String COVER = "Lcom/ss/android/ugc/aweme/feed/assem/music/VideoMusicCoverAssem;";
     private static final Map<String, String> HOOKS = Map.of(
-        COVER + "->Y1", "bindDisc",
+        COVER + "->X1", "bindDisc",
         COVER + "->unBind", "unbindDisc",
         COVER + "->onViewCreated", "viewsCreated",
-        "LX/05i2;->onTouch", "touch",
-        "LX/03A8;->dispatchTouchEvent", "dispatchDiscTouch",
-        "LX/0hoF;->accept", "observeFavorites",
-        "LX/0hoF;->bdcrusherRenderResponse", "observeFavorites");
+        "LX/04lX;->onTouch", "touch",
+        "LX/038J;->dispatchTouchEvent", "dispatchDiscTouch",
+        "LX/1D3J;->accept", "observeFavorites",
+        "LX/1D3J;->bdcrusherRenderResponse", "observeFavorites");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) throw new IllegalArgumentException("Expected compiled DEX directory");

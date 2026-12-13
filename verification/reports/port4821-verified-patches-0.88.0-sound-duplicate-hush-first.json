@@ -1,0 +1,25 @@
+{
+  "selection": "sound-duplicate",
+  "order": "hush-first",
+  "hushPatches": [
+    "Hide feed save button",
+    "Keep the Favorites tab",
+    "Long-press controls",
+    "Settings"
+  ],
+  "apkSha256": "63b2eb96101f04ac7b1900b2008efaff2b82f7ce474488ef8cd1c903f4efdc3c",
+  "hushBundleSha256": "266c24836890a11f499109b1865cd491c90a4a245152d1a484dfea68e7f9ec90",
+  "addonSha256": "f77ae9688eb4898f3bcedfd16f69f28622e645e5497d16179ac63b140faaeb28",
+  "androidDeviceTested": false,
+  "addOnPatches": [
+    "Sound button actions"
+  ],
+  "externalPackageFilter": "com.zhiliaoapp.musically",
+  "excludedOtherPackagePatches": [
+    "Dark mode"
+  ],
+  "result": "PASS: duplicate add-on rejected",
+  "verifiedPatcher": "2.9.0",
+  "patcherJarSha256": "65baf45e6cd9f176536793b5ab82f7f29a1e203d450df2daa46a8e1b7b30aa2c",
+  "nativeHookAuditPassed": false
+}

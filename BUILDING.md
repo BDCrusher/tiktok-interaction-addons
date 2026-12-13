@@ -2,19 +2,19 @@
 
 ## Current toolchain
 
-The 0.12.0-beta.1 port targets original global TikTok 48.1.3 / 2024801030 and external HushFeed 0.87.0. The published HushFeed bundle requires Morphe Manager 2.10.2 or newer, with Patcher 2.8.2 or newer. Build the add-on against 2.8.2 for that floor. See [COMPATIBILITY.md](COMPATIBILITY.md) for the exact tested versions. No device installation is performed by these diagnostics.
+The 0.13.0-beta.1 port targets original global TikTok 48.2.1 / 2024802010 and external HushFeed 0.88.0. The published HushFeed bundle requires Morphe Manager 2.11.0 or newer, with Patcher 2.9.0 or newer. Build the add-on against 2.9.0 for that floor. See [COMPATIBILITY.md](COMPATIBILITY.md) for the exact tested versions. No device installation is performed by these diagnostics.
 
 Use JDK 17 (local pin Microsoft 17.0.21.102), Android SDK platform 36/build-tools 36.0.0 and the included checksum-pinned Gradle 9.7.1 wrapper. Set `JAVA_HOME` explicitly if your shell defaults to a different JDK. Initial dependency resolution needs network access. No provider or API keys are used.
 
 | Dependency | Exact pin |
 | --- | --- |
 | Morphe patches Gradle plugin 1.3.4 | `a230c33f7eca1e18b07bf1114ca850421520f98d` |
-| Morphe Patcher v2.8.2 | `b3ec1e5994373d952c22a72942fab29b100cf672` |
+| Morphe Patcher v2.9.0 | `b9720eab53db7363d446299af4f37131d8c556fa` |
 | Smali | `a68ae1212f` |
 | ARSCLib | `e016e76dcc` |
 | Scaffold/wrapper origin | template `5ec391b94cc6cb099a638576db0ba72fb0a921ae` |
 
-Composite checkouts are ignored `build-tools/morphe-patches-gradle-plugin` and `build-tools/morphe-patcher-2.8.2`. The historical 1.15.0 and 2.0.0 checkouts are retained unchanged. Fresh checkouts must use the pins above. `-PmorphePluginDir=...` and `-PmorphePatcherDir=...` override their locations; match the Smali dependency to the selected Patcher. Manager 2.11.0-dev.13 pins Patcher 2.9.0-dev.9 (commit `c797cc4b84e9d59fa131ed1279d07f92c42c3e11`) and the same Smali pin. Use `-Paddon=<absolute path to built .mpp>` to verify the exact stable-built bundle with a different test engine and `-PverificationLabel=<label>` to keep those reports distinct. The local Maven placeholders are not credentials; do not put private tokens in this project.
+Composite checkouts are ignored `build-tools/morphe-patches-gradle-plugin` and `build-tools/morphe-patcher-2.9.0`. The historical 1.15.0 and 2.0.0 checkouts are retained unchanged. Fresh checkouts must use the pins above. `-PmorphePluginDir=...` and `-PmorphePatcherDir=...` override their locations; match the Smali dependency to the selected Patcher. Manager 2.11.0 and Manager 2.12.0-dev.1 both pin Patcher 2.9.0 and the same Smali version. Use `-Paddon=<absolute path to built .mpp>` to verify the exact stable-built bundle with a different test engine and `-PverificationLabel=<label>` to keep those reports distinct. The local Maven placeholders are not credentials; do not put private tokens in this project.
 
 ## Local build and tests
 
@@ -34,13 +34,13 @@ Gradle 9.7.1's Windows test-worker argument file mishandles the apostrophe in th
 
 ## Exact combination verification
 
-Acquire the external [HushFeed v0.87.0 release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.87.0) separately, verify its published checksums, and keep it in ignored inputs. Supply the original TikTok 48.1.3 APK. See [COMPATIBILITY.md](COMPATIBILITY.md) for exact artifact identities and results. Never distribute vendor or prepatched APKs with this add-on.
+Acquire the external [HushFeed v0.88.0 release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.88.0) separately, verify its published checksums, and keep it in ignored inputs. Supply the original TikTok 48.2.1 APK. See [COMPATIBILITY.md](COMPATIBILITY.md) for exact artifact identities and results. Never distribute vendor or prepatched APKs with this add-on.
 
 ```powershell
-python -B scripts/local_build.py :patches:verifyCombination "-Papk=C:\path\to\original-48.1.3.apk" "-Phushfeed=C:\path\to\patches-0.87.0.mpp" -Pselection=both-all -Porder=hush-first
+python -B scripts/local_build.py :patches:verifyCombination "-Papk=C:\path\to\original-48.2.1.apk" "-Phushfeed=C:\path\to\patches-0.88.0.mpp" -Pselection=both-all -Porder=hush-first
 ```
 
-Collections selections: `core`, `amoled`, `extended`, `defaults`, `collections-minimal`, `missing`, `duplicate`. Sound selections: `sound-minimal`, `sound-extended`, `sound-defaults`, `sound-missing`, `sound-duplicate`. Both: `both-extended`, `both-defaults`, `both-all`. `both-all` selects every compatible public HushFeed 0.87.0 patch with default options as a stress check. `defaults` selects the external defaults. Orders are `hush-first` and `addon-first`.
+Collections selections: `core`, `amoled`, `extended`, `defaults`, `collections-minimal`, `missing`, `duplicate`. Sound selections: `sound-minimal`, `sound-extended`, `sound-defaults`, `sound-missing`, `sound-duplicate`. Both: `both-extended`, `both-defaults`, `both-all`. `both-all` selects every compatible public HushFeed 0.88.0 patch with default options as a stress check. `defaults` selects the external defaults. Orders are `hush-first` and `addon-first`.
 
 The four negative selections must explicitly reject missing Settings or duplicate add-on selection. Positive checks compile DEX/resources, check duplicate classes and injected references, and audit settings arguments, native glass renderer calls and TikTok bindings. The verification harness supplies a DEX verifier so STRIP_FAST materializes the complete DEX directory, including unchanged original entries held in memory by Patcher 2.4. No signing or installation is performed.
 
