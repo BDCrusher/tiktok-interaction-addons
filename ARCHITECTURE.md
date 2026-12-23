@@ -14,7 +14,7 @@ The flat home entry goes immediately after section_interface. If absent, it foll
 
 `CollectionSettingsFragment` uses HushFeed's existing fragment container/back stack and public header/card/palette helpers. The inline slider saves each change and requests native Favorites feedback. Off uses the existing enable preference, and 1–20 enables the popup at the selected count.
 
-## Native hooks for 48.2.1
+## Native hooks for 48.3.3
 
 | Host boundary | Change |
 | --- | --- |
@@ -42,7 +42,7 @@ More uses both list size and native `hasMore`; a bounded weak identity record av
 
 Both open menus call HushFeed’s released `GlassSheets.track`. HushFeed owns the tint, opacity and corners. Collections registers its native dialog window so HushFeed can apply its window blur when available. Sound registers the single opaque surface in its existing non-focusable popup and uses the glass tint and rim. HushFeed restores the theme surface when glass is disabled.
 
-The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.2.1 APK’s `attr/a2o` token (`0x7f0603eb`). HushFeed’s AMOLED patch changes dark `aj0` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
+The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.3.3 APK’s `attr/a2p` token (`0x7f0603eb`). HushFeed’s AMOLED patch changes dark `aj1` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
 
 The content is measured against usable window space and capped at 60% height. Long content is wrapped in a ScrollView; anchors are clamped inside the screen. Moving beyond touch slop sends native ACTION_CANCEL before consuming scroll/release, so the native pressed row cannot be saved on that release. Offscreen clipped rows cannot be selected by screen-coordinate hit testing. Native callbacks, thumbnail construction and short-list selection remain in TikTok.
 
@@ -62,9 +62,9 @@ Production identity delegates to native track and music getters; the injectable 
 
 ## Shared popup style and TikTok sound saving
 
-`PopupStyle` centralizes the live `a2o` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
+`PopupStyle` centralizes the live `a2p` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
 
-The 48.2.1 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
+The 48.3.3 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
 
 Sound rows use native-equivalent width/highlight/haptics. Hover offsets clipped root-local rectangles by the PopupWindow root screen origin before comparing raw touch coordinates. Programmatic state refresh and repeated hovering within one row do not emit number/row-change haptics. Real vibration remains subject to native HushFeed/device settings.
 

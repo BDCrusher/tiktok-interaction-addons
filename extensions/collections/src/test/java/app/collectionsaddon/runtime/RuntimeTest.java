@@ -52,7 +52,7 @@ public class RuntimeTest {
         app.morphe.extension.shared.settings.HushfeedPause.paused = true;
         try {
             assertFalse(CollectionsRuntime.enabled(activity));
-            assertEquals(3, CollectionsRuntime.count(new android.app.Dialog(activity)));
+            assertEquals(3, CollectionsRuntime.count(new android.app.Dialog(activity), 3));
             assertEquals(12, Preferences.count(activity));
         } finally { app.morphe.extension.shared.settings.HushfeedPause.paused = false; }
         assertTrue(CollectionsRuntime.enabled(activity));

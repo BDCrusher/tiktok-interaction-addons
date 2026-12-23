@@ -74,9 +74,11 @@ public final class SettingsHub {
         entry.setSelectable(!list);
         List<Preference> rows = new ArrayList<>();
         int insertion=-1, lastFeed=-1, hushHeading=-1;
+        boolean hasCategoryOrders = false;
         for(int i=0;i<screen.getPreferenceCount();i++) {
             Preference row=screen.getPreference(i); rows.add(row);
             String key=row.getKey();
+            hasCategoryOrders |= row.getOrder() >= 10_000 && row.getOrder() < 30_000;
             // Use the host's section keys so placement is independent of language.
             if("section_interface".equals(key)) insertion=i+1;
             if("section_feed_filter".equals(key) || "section_feed_navigation".equals(key)
@@ -92,10 +94,11 @@ public final class SettingsHub {
             rows.add(insertion++,personalHeading);
         }
         rows.add(insertion,entry);
-        // Preserve HushFeed 0.87's reserved search and footer order ranges.
+        // Keep HushFeed controls before the category cards and footer rows after them.
+        int firstCategoryOrder = hasCategoryOrders ? 10_000 : 0;
         int order = 10_000;
         for (Preference row : rows) {
-            if ((row.getOrder() >= 0 && row.getOrder() < 30_000) || row == entry || row == personalHeading)
+            if ((row.getOrder() >= firstCategoryOrder && row.getOrder() < 30_000) || row == entry || row == personalHeading)
                 row.setOrder(order++);
         }
         if(personalHeading!=null) screen.addPreference(personalHeading);

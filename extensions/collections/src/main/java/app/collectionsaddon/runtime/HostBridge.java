@@ -10,6 +10,7 @@ public final class HostBridge {
     public static List<?> items(Object response) { throw new IllegalStateException("Unbound host bridge"); }
     public static long cursor(Object response) { throw new IllegalStateException("Unbound host bridge"); }
     public static boolean more(Object response) { throw new IllegalStateException("Unbound host bridge"); }
+    public static boolean openAll() { return false; }
     public static String id(Object collection) { throw new IllegalStateException("Unbound host bridge"); }
     public static Object copy(Object response, List<?> items) { throw new IllegalStateException("Unbound host bridge"); }
     public static void replay(Object handler, Object response) { throw new IllegalStateException("Unbound host bridge"); }

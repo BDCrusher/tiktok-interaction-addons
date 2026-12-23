@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.*
@@ -20,13 +21,14 @@ private const val B = "Lapp/collectionsaddon/runtime/HostBridge;"
 private const val CALLBACK = "Lapp/collectionsaddon/runtime/NativeCallback;"
 private const val RESPONSE = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionListResponse;"
 private const val DETAIL = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionDetail;"
-private const val OWNER = "LX/1D3J;"
-private const val PANEL = "LX/1D3N;"
-private const val ROW = "LX/1D2r;"
-private const val PENDING = "LX/0NTL;"
-private const val TAKE_OWNER = "LX/0ALx;"
+private const val OWNER = "LX/1Dli;"
+private const val PANEL = "LX/1Dlo;"
+private const val ROW = "LX/1Dlj;"
+private const val PENDING = "LX/1Dln;"
+private const val TAKE_OWNER = "LX/03Dy;"
 private const val TAKE_METHOD = "LLI"
 private const val HUSH = "Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
+private const val HUSH_PICKER = "Lapp/morphe/extension/tiktok/favorites/CollectionPicker;"
 
 private fun Instruction.ref() = (this as? ReferenceInstruction)?.reference
 private fun Method.calls(owner: String, name: String) = implementation?.instructions?.any {
@@ -53,7 +55,7 @@ private fun BytecodePatchContext.body(name: String, registers: Int, text: String
 private fun BytecodePatchContext.bindBridge() {
     body("context", 1, """
         check-cast p0, $OWNER
-        iget-object p0, p0, $OWNER->LLJJIJI:Landroid/content/Context;
+        iget-object p0, p0, $OWNER->LL:Landroid/content/Context;
         return-object p0
     """)
     body("items", 1, """
@@ -105,8 +107,8 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("cancel", 1, """
-        check-cast p0, LX/03jx;
-        invoke-interface {p0}, LX/03jx;->dispose()V
+        check-cast p0, LX/02rU;
+        invoke-interface {p0}, LX/02rU;->dispose()V
         return-void
     """)
     body("render", 2, """
@@ -123,7 +125,7 @@ private fun BytecodePatchContext.bindBridge() {
         instance-of v0, p0, $ROW
         if-eqz v0, :plain
         check-cast p0, $ROW
-        iget-object p0, p0, $ROW->LLJJIJIL:Landroid/view/View;
+        iget-object p0, p0, $ROW->LLJJJJJIL:Landroid/view/View;
         :plain
         return-object p0
     """)
@@ -134,36 +136,37 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("load", 20, """
-        new-instance v10, LX/0QPs;
-        invoke-direct {v10}, LX/0QPs;-><init>()V
-        iget-object v0, v10, LX/0QPs;->LLJJIJIL:LX/0QPw;
+        new-instance v10, LX/1DkQ;
+        invoke-direct {v10}, LX/1DkQ;-><init>()V
+        iget-object v0, v10, LX/1DkQ;->LLJJJJJIL:LX/1Dkw;
         move-wide/from16 v1, p1
         const/4 v3, 0
-        const/4 v4, 0x1
+        const/4 v4, 0
         const/4 v5, 0
-        const/4 v6, 0
+        const/4 v6, 0x1
         const/4 v7, 0x1
         move-object/from16 v10, p0
         check-cast v10, $OWNER
-        iget-boolean v8, v10, $OWNER->LLJJJ:Z
+        iget-boolean v8, v10, $OWNER->LLJJJJLIIL:Z
         const/4 v9, 0x1
-        invoke-virtual/range {v0 .. v9}, LX/0QPw;->LLJJIJI(JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZZ)LX/05Wf;
+        const/4 v10, 0x1
+        invoke-virtual/range {v0 .. v10}, LX/1Dkw;->LJZL(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZZ)LX/07ce;
         move-result-object v0
-        invoke-static {}, LX/0836;->LIZ()LX/03u5;
+        invoke-static {}, LX/03XN;->LIZ()LX/03Xf;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03VK;->LJLILLLLZI(LX/03u5;)LX/08aZ;
+        invoke-virtual {v0, v1}, LX/02sc;->LJLILLLLZI(LX/03Xf;)LX/04MH;
         move-result-object v0
-        invoke-static {}, LX/08aB;->LIZIZ()LX/03u5;
+        invoke-static {}, LX/04MV;->LIZIZ()LX/03Xf;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/03VK;->LJJLIIIJ(LX/03u5;)LX/09bb;
+        invoke-virtual {v0, v1}, LX/02sc;->LJJLIIIJ(LX/03Xf;)LX/05H8;
         move-result-object v0
         move-object/from16 v1, p3
         move-object/from16 v2, p4
-        invoke-virtual {v0, v1, v2}, LX/03VK;->LJLI(LX/038x;LX/038x;)LX/03jx;
+        invoke-virtual {v0, v1, v2}, LX/02sc;->LJLI(LX/02rh;LX/02rh;)LX/02rU;
         move-result-object v0
         return-object v0
     """)
-    mutableClassDefBy(CALLBACK).interfaces.add("LX/038x;")
+    mutableClassDefBy(CALLBACK).interfaces.add("LX/02rh;")
 }
 
 @Suppress("unused")
@@ -176,35 +179,41 @@ val enhancedCollectionsPatch = bytecodePatch(
     compatibleWith(Compatibility(
         name = "TikTok", packageName = "com.zhiliaoapp.musically", appIconColor = 0xFE2C55,
         signatures = setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"),
-        targets = listOf(AppTarget(version = "48.2.1", versionCodes = mapOf(
-            SupportedAbi.ARM64_V8A to 2024802010, SupportedAbi.ARMEABI_V7A to 2024802010),
+        targets = listOf(AppTarget(version = "48.3.3", versionCodes = mapOf(
+            SupportedAbi.ARM64_V8A to 2024803030, SupportedAbi.ARMEABI_V7A to 2024803030),
             isExperimental = true, minSdk = 23)),
     ))
     extendWith("extensions/collections.mpe")
     dependsOn(settingsHubPatch)
     execute {
-        if (packageMetadata.versionName != "48.2.1" || packageMetadata.versionCode != "2024802010")
-            throw PatchException("Collections add-on supports original TikTok 48.2.1 (2024802010) only.")
+        if (packageMetadata.versionName != "48.3.3" || packageMetadata.versionCode != "2024803030")
+            throw PatchException("Collections add-on supports original TikTok 48.3.3 (2024803030) only.")
+    }
+    finalize {
+        // HushFeed fingerprints and instruments the original response consumer during execute.
+        // Wrap its completed body so its picker and dark-paint hooks stay in the native frame.
+        if (classDefByOrNull(HUSH) == null)
+            throw PatchException("Collections add-on requires compatible HushFeed Settings selected in the same run. No HushFeed code is bundled by this add-on.")
         // The native trace/cap moved out of accept into our rendering frame. Detect that
         // frame before original-body fingerprints, so duplicate selection has a useful error.
         if (mutableClassDefBy(OWNER).methods.any { it.name == "bdcrusherRenderResponse" })
             throw PatchException("Collections add-on is already applied or selected twice. Use the original APK and select only one copy of the add-on.")
-        field(OWNER, "LLJJIJI", "Landroid/content/Context;")
-        field(OWNER, "LLJJJ", "Z")
-        field(PANEL, "LLJLLL", "Ljava/util/List;")
+        field(OWNER, "LL", "Landroid/content/Context;")
+        field(OWNER, "LLJJJJLIIL", "Z")
+        field(PANEL, "LLLI", "Ljava/util/List;")
         field(RESPONSE, "items", "Ljava/util/List;")
         field(RESPONSE, "cursor", "Ljava/lang/Long;")
         field(RESPONSE, "hasMore", "Ljava/lang/Boolean;")
         field(RESPONSE, "pinSection", "Ljava/util/List;")
         field(RESPONSE, "total", "Ljava/lang/Long;")
-        field("LX/0QPs;", "LLJJIJIL", "LX/0QPw;")
+        field("LX/1DkQ;", "LLJJJJJIL", "LX/1Dkw;")
         field(PENDING, "LIZIZ", "Z")
         field(PENDING, "LIZ", PANEL)
         field(DETAIL, "id", "Ljava/lang/String;")
-        field(ROW, "LLJJIJIL", "Landroid/view/View;")
+        field(ROW, "LLJJJJJIL", "Landroid/view/View;")
         // TikTok clips native row hit rectangles and maps them to raw screen
         // coordinates. Keep that complete stock path for enhanced and disabled modes.
-        val hit = method(PANEL, "LJJLL", listOf("I", "I"))
+        val hit = method(PANEL, "LJJZ", listOf("I", "I"))
         if (hit.returnType != "Landroid/view/View;" || !hit.calls("Landroid/view/View;", "getGlobalVisibleRect") ||
             !hit.calls("Landroid/view/View;", "getLocationOnScreen") ||
             !hit.calls("Landroid/view/View;", "getLocationInWindow") ||
@@ -216,6 +225,17 @@ val enhancedCollectionsPatch = bytecodePatch(
         if (response.calls(R, "response") || response.calls(R, "install"))
             throw PatchException("Collections add-on is already applied or selected twice. Use the original APK and select only one copy of the add-on.")
         bindBridge()
+        val hushPicker = response.calls(HUSH_PICKER, "openAll")
+        if (hushPicker) {
+            val openAll = method(HUSH_PICKER, "openAll", emptyList())
+            if (openAll.returnType != "Z" || openAll.accessFlags and 9 != 9)
+                throw PatchException("Unsupported HushFeed full-collection picker contract")
+            body("openAll", 1, """
+                invoke-static {}, $HUSH_PICKER->openAll()Z
+                move-result v0
+                return v0
+            """)
+        }
         // The first take(3) tests native pin eligibility; only customize the row loop's cap.
         // TikTok merges the response items and pin section into a new list before rendering.
         response.apply {
@@ -232,45 +252,60 @@ val enhancedCollectionsPatch = bytecodePatch(
             val take = caps[1]
             val takeCall = take.value as FiveRegisterInstruction
             val takeRegister = takeCall.registerD
-            if (pinProbe.registerC != 3 || pinProbe.registerD != 9 ||
-                (instructions[caps[0].index - 1] as? NarrowLiteralInstruction)?.narrowLiteral != 3 ||
-                takeCall.registerC != 1 || takeRegister != 9)
+            val pinCap = caps[0].index - if (hushPicker) 4 else 1
+            if (pinProbe.registerC != 3 || pinProbe.registerD != 7 ||
+                (instructions.getOrNull(pinCap) as? NarrowLiteralInstruction)?.narrowLiteral != 3 ||
+                takeCall.registerC != 1 || takeRegister != 7)
                 throw PatchException("Collections native row/pin count registers changed")
+            if (hushPicker && (instructions[caps[0].index - 2].ref() as? MethodReference)?.let {
+                    it.definingClass == HUSH_PICKER && it.name == "count"
+                } != true)
+                throw PatchException("Collections HushFeed pin cap hook changed")
             val listRead = instructions[take.index - 2]
             val listReadRef = listRead.ref() as? FieldReference
             if (listRead.opcode != Opcode.IGET_OBJECT || listReadRef?.definingClass != PANEL ||
-                listReadRef?.name != "LLJLLL" || (listRead as TwoRegisterInstruction).let { it.registerA != 1 || it.registerB != 10 })
+                listReadRef?.name != "LLLI" || (listRead as TwoRegisterInstruction).let { it.registerA != 1 || it.registerB != 10 })
                 throw PatchException("Collections native row source fingerprint failed")
             val compare = instructions.withIndex().singleOrNull {
                 it.value.opcode == Opcode.IF_LT && (it.value as TwoRegisterInstruction).let { comparison ->
                     comparison.registerA == 2 && comparison.registerB == 1
                 }
             } ?: throw PatchException("Collections More threshold fingerprint failed")
-            val previous = instructions[compare.index - 1]
+            val previous = instructions[compare.index - if (hushPicker) 3 else 1]
             if ((previous as? NarrowLiteralInstruction)?.narrowLiteral != 4 || (previous as? OneRegisterInstruction)?.registerA != 1)
                 throw PatchException("Collections native More constant changed")
+            if (hushPicker && (instructions[compare.index - 2].ref() as? MethodReference)?.let {
+                    it.definingClass == HUSH_PICKER && it.name == "moreAt"
+                } != true)
+                throw PatchException("Collections HushFeed More hook changed")
+            // Both compare outcomes replace v4 with a newly allocated row before reading it.
+            val branchTarget = (compare.value as BuilderOffsetInstruction).target.location.instruction
+            if (listOf(instructions[compare.index + 1], branchTarget).any {
+                    it?.opcode != Opcode.NEW_INSTANCE || (it as? OneRegisterInstruction)?.registerA != 4
+                })
+                throw PatchException("Collections More scratch register changed")
             val content = instructions.withIndex().singleOrNull {
-                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02Hu;" &&
+                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02Es;" &&
                     ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;") && ref.returnType == "V" } == true
             } ?: throw PatchException("Collections content installation fingerprint failed")
             val contentCall = content.value as FiveRegisterInstruction
-            if (contentCall.registerC != 10 || contentCall.registerD != 6)
+            if (contentCall.registerC != 10 || contentCall.registerD != 9)
                 throw PatchException("Collections content registers changed")
             val assign = instructions.withIndex().single { (it.value.ref() as? FieldReference)?.let { ref ->
-                ref.definingClass == PANEL && ref.name == "LLJLLL" && it.value.opcode == Opcode.IPUT_OBJECT
+                ref.definingClass == PANEL && ref.name == "LLLI" && it.value.opcode == Opcode.IPUT_OBJECT
             } == true }
             val list = assign.value as TwoRegisterInstruction
             if (list.registerA != 3 || list.registerB != 10 || !(assign.index < content.index && content.index < take.index && take.index < compare.index))
                 throw PatchException("Collections native list/render anchors changed")
-            replaceInstruction(content.index, "invoke-static {v10, v6}, $R->install(Landroid/app/Dialog;Landroid/view/View;)V")
+            replaceInstruction(content.index, "invoke-static {v10, v9}, $R->install(Landroid/app/Dialog;Landroid/view/View;)V")
             // The original response argument remains live and untouched in p1; do not infer
             // hasMore from the new merged list, whose identity differs from response.items.
             val edits = listOf(compare.index to """
-                move-object/from16 v1, p1
-                invoke-static {v10, v1}, $R->thresholdForResponse(Landroid/app/Dialog;Ljava/lang/Object;)I
+                move-object/from16 v4, p1
+                invoke-static {v10, v4, v1}, $R->thresholdForResponse(Landroid/app/Dialog;Ljava/lang/Object;I)I
                 move-result v1
             """, take.index to """
-                invoke-static {v10}, $R->count(Landroid/app/Dialog;)I
+                invoke-static {v10, v$takeRegister}, $R->count(Landroid/app/Dialog;I)I
                 move-result v$takeRegister
             """)
             for ((index, text) in edits.sortedByDescending { it.first }) addInstructions(index, text)
@@ -284,8 +319,8 @@ val enhancedCollectionsPatch = bytecodePatch(
         mutableClassDefBy(OWNER).methods.single { it.name == "bdcrusherRenderResponse" }.apply {
             accessFlags = (accessFlags and 2.inv()) or 1
         }
-        method(PANEL, "LJJZ", listOf("Landroid/view/MotionEvent;")).apply {
-            if (returnType != "Z" || !calls(PANEL, "LJJLL") ||
+        method(PANEL, "LJJZZI", listOf("Landroid/view/MotionEvent;")).apply {
+            if (returnType != "Z" || !calls(PANEL, "LJJZ") ||
                 !calls("Landroid/view/MotionEvent;", "getActionMasked"))
                 throw PatchException("Collections native touch dispatcher fingerprint failed")
             val original = implementation!!.instructions.first()
@@ -298,7 +333,7 @@ val enhancedCollectionsPatch = bytecodePatch(
             """, ExternalLabel("stock_touch", original))
         }
         method(PANEL, "dismiss", emptyList()).addInstructions(0, "invoke-static/range {p0 .. p0}, $R->release(Landroid/app/Dialog;)V")
-        method(PANEL, "LJJZZI", listOf("I", "I")).apply {
+        method(PANEL, "LJJZZIII", listOf("I", "I")).apply {
             val instructions = implementation!!.instructions.toList()
             val highlight = instructions.withIndex().singleOrNull { (_, instruction) ->
                 val ref = instruction.ref() as? MethodReference
@@ -315,10 +350,7 @@ val enhancedCollectionsPatch = bytecodePatch(
                 if-nez v0, :highlight_done
             """, ExternalLabel("highlight_done", instructions[highlight.index + 1]))
         }
-    }
-    finalize {
         // All bundles' extensions are present now, regardless of selection order.
-        val fragment = classDefByOrNull(HUSH) ?: throw PatchException("Collections add-on requires compatible HushFeed Settings selected in the same run. No HushFeed code is bundled by this add-on.")
         val pause = method("Lapp/morphe/extension/shared/settings/HushfeedPause;", "isPaused", emptyList())
         if (pause.returnType != "Z") throw PatchException("Unsupported HushFeed pause integration")
         method("Lapp/morphe/extension/tiktok/settings/preference/SettingsUi;", "syncDarkMode", listOf("Landroid/content/Context;"))

@@ -1,5 +1,11 @@
 # Compatibility report
 
+## 0.14.0-beta.1 — TikTok 48.3.3 and HushFeed 0.89.0
+
+Targets original global TikTok `com.zhiliaoapp.musically` **48.3.3 / 2024803030** with **HushFeed 0.89.0 Settings**. Use Manager **2.12.0** or Desktop **2.8.0**. Manager prerelease **2.12.0-dev.7** pins the same Patcher **2.9.1**. [HushFeed release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.89.0)
+
+Favorites and Sound retain the existing settings, glass renderer and native actions. For the previous TikTok 48.2.1 and HushFeed 0.88.0 pairing, use the published 0.13.0-beta.1. [Exact 48.3.3 verification](verification/reports/tiktok-4833-port-verification.md)
+
 ## 0.13.0-beta.1 — TikTok 48.2.1 and HushFeed 0.88.0
 
 Targets original global TikTok `com.zhiliaoapp.musically` **48.2.1 / 2024802010** with **HushFeed 0.88.0 Settings**. HushFeed requires Manager **2.11.0** or Desktop **2.7.0**. Manager **2.12.0-dev.1** uses the same Patcher **2.9.0**. [HushFeed release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.88.0)

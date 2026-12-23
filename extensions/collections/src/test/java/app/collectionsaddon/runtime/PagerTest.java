@@ -23,7 +23,7 @@ public class PagerTest {
     final class Fake implements CollectionsRuntime.Access {
         NativeCallback success, error;
         Response replayed;
-        int loads; boolean cancelled, stock, cleared, throwLoad;
+        int loads; boolean cancelled, stock, cleared, throwLoad, openAll;
         public Context context(Object owner) { return activity; }
         public List<?> items(Object response) { return ((Response) response).items; }
         public long cursor(Object response) { return ((Response) response).cursor; }
@@ -37,6 +37,7 @@ public class PagerTest {
         }
         public void cancel(Object subscription) { cancelled = true; }
         public void clearPending() { cleared = true; }
+        public boolean openAll() { return openAll; }
     }
     Activity activity;
     Fake fake;
@@ -85,6 +86,11 @@ public class PagerTest {
         assertFalse(CollectionsRuntime.beforeResponse(new Object(), new Response(1, true, "A", "B")));
         assertEquals(0, fake.loads);
     }
+    @Test public void hushFeedOpenAllSkipsFetchingQuickPopupPages() {
+        fake.openAll = true;
+        assertFalse(CollectionsRuntime.beforeResponse(new Object(), new Response(1, true, "A")));
+        assertEquals(0, fake.loads);
+    }
     @Test public void destroyedActivityDoesNotReceiveLatePopup() {
         assertTrue(CollectionsRuntime.beforeResponse(new Object(), new Response(1, true, "A")));
         activity.finish();
@@ -95,7 +101,7 @@ public class PagerTest {
         Response response = new Response(1, true, "A", "B", "C", "D", "E");
         assertFalse(CollectionsRuntime.beforeResponse(new Object(), response));
         assertEquals(0, fake.loads);
-        assertEquals(0, CollectionsRuntime.thresholdForResponse(new android.app.Dialog(activity), response));
+        assertEquals(0, CollectionsRuntime.thresholdForResponse(new android.app.Dialog(activity), response, 4));
     }
     @Test public void responsesSharingItemsStillUseTheirOwnMoreState() {
         Response paged = new Response(1, true, "A", "B", "C", "D", "E");
@@ -103,8 +109,11 @@ public class PagerTest {
         assertFalse(CollectionsRuntime.beforeResponse(new Object(), paged));
         assertFalse(CollectionsRuntime.beforeResponse(new Object(), exhausted));
         android.app.Dialog dialog = new android.app.Dialog(activity);
-        assertEquals(0, CollectionsRuntime.thresholdForResponse(dialog, paged));
-        assertEquals(6, CollectionsRuntime.thresholdForResponse(dialog, exhausted));
+        assertEquals(0, CollectionsRuntime.thresholdForResponse(dialog, paged, 4));
+        assertEquals(6, CollectionsRuntime.thresholdForResponse(dialog, exhausted, 4));
+        Preferences.save(activity, false, 5);
+        assertEquals(8, CollectionsRuntime.count(dialog, 8));
+        assertEquals(9, CollectionsRuntime.thresholdForResponse(dialog, paged, 9));
     }
     @Test public void initialLoaderExceptionReplaysStockOnce() {
         fake.throwLoad = true;
@@ -120,6 +129,8 @@ public class PagerTest {
             CollectionsRuntime.renderer = (o, r) -> {
                 assertSame(owner, o); assertSame(response, r);
                 states.add(CollectionsRuntime.enabled(activity));
+                assertEquals(states.size() == 1 ? 5 : 8,
+                    CollectionsRuntime.count(new android.app.Dialog(activity), 8));
                 if (states.size() == 1) throw new CollectionsRuntime.StockFallback();
             };
             CollectionsRuntime.response(owner, response);

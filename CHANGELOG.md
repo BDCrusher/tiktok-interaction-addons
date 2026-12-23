@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.14.0-beta.1] - 2026-12-23
+
+- Port Favorites and Sound to TikTok 48.3.3 with HushFeed 0.89.0.
+- Build against Morphe Patcher 2.9.1.
+
 ## [0.13.0-beta.1] - 2026-12-13
 
 - Port Favorites and Sound to global TikTok 48.2.1 and HushFeed 0.88.0.

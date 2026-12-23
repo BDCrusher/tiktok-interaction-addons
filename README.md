@@ -14,21 +14,21 @@ Long-press Favorites to open TikTok's native vertical collection popup. By defau
 
 With HushFeed’s Glass sheets and menus enabled, Favorites and Sound use HushFeed’s glass renderer. Otherwise they follow the active TikTok sheet palette, including HushFeed’s runtime AMOLED switch. Favorites limits its height to 60% of usable screen space and scrolls longer lists. Scrolling cancels release-to-select. Extra pages use TikTok's existing authenticated collection loader; the add-on does not introduce a saving API, credential store, or external network service.
 
-**0.13.0-beta.1** targets TikTok 48.2.1 and HushFeed 0.88.0. For TikTok 48.1.3 with HushFeed 0.87.0, use [0.12.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.12.0-beta.1). For the published TikTok 47.9.3 and HushFeed 0.84.0 combination, use [0.10.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.10.0-beta.1). For TikTok 48.0.4 and HushFeed 0.86.0, use [0.11.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.11.0-beta.1).
+**0.14.0-beta.1** targets TikTok 48.3.3 and HushFeed 0.89.0. Use [0.13.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.13.0-beta.1) for TikTok 48.2.1 with HushFeed 0.88.0. For TikTok 48.1.3 with HushFeed 0.87.0, use [0.12.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.12.0-beta.1). For the published TikTok 47.9.3 and HushFeed 0.84.0 combination, use [0.10.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.10.0-beta.1). For TikTok 48.0.4 and HushFeed 0.86.0, use [0.11.0-beta.1](https://github.com/BDCrusher/tiktok-interaction-addons/releases/tag/v0.11.0-beta.1).
 
-Use [Morphe Manager 2.11.0](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.11.0) or newer. [Manager 2.12.0-dev.1](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.12.0-dev.1) uses the same Patcher 2.9.0 engine.
+Use [Morphe Manager 2.12.0](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.12.0) or newer. [Manager 2.12.0-dev.7](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.12.0-dev.7) uses the same Patcher 2.9.1 engine.
 
 ## Status and limits
 
-Target: original global TikTok **48.2.1 / 2024802010**, package `com.zhiliaoapp.musically`, with **HushFeed 0.88.0 Settings**. The port updates the collection renderer, pagination, disc bindings and native TikTok save path. The five-argument HushFeed settings menu and section keys are retained. See [COMPATIBILITY.md](COMPATIBILITY.md) for exact checks, limitations and historical evidence.
+Target: original global TikTok **48.3.3 / 2024803030**, package `com.zhiliaoapp.musically`, with **HushFeed 0.89.0 Settings**. The port updates the collection renderer, pagination, disc bindings and native TikTok save path. The five-argument HushFeed settings menu and section keys are retained. See [COMPATIBILITY.md](COMPATIBILITY.md) for exact checks, limitations and historical evidence.
 
 **Physical-device validation is pending.** JVM/Robolectric tests and compiled DEX/resource checks do not prove correct rendering, account-specific data, or save behavior on a phone. Other TikTok and HushFeed versions require verification.
 
 ## Install or update
 
-1. For remote updates, refresh the add-on source with **Pre-release patches** enabled. For local import, copy `dist/TikTok-Interaction-Addons-0.13.0-beta.1.mpp` to your Android device. Check its SHA-256 against `dist/SHA256SUMS.txt`. Replace the older add-on source.
+1. For remote updates, refresh the add-on source with **Pre-release patches** enabled. For local import, copy `dist/TikTok-Interaction-Addons-0.14.0-beta.1.mpp` to your Android device. Check its SHA-256 against `dist/SHA256SUMS.txt`. Replace the older add-on source.
 2. In Morphe, use **Sources → + → Local** for a downloaded .mpp. Enable **Pre-release patches** and **Experimental app versions** if shown in your Manager version. See Morphe's [source instructions](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md).
-3. Enable **Settings → Advanced → Expert settings → Expert mode**. Select the **original, unmodified 48.2.1 APK**, then your chosen **HushFeed 0.88.0** patches and either/both add-ons in **one run**. **HushFeed Settings is required.** Sound button actions defaults off in patch selection. Accept experimental-target and multi-source confirmations. Do not patch an already-patched APK or select two add-on versions. The HushFeed bundle requires Manager **2.11.0+** and Patcher **2.9.0+**. Desktop verification and Android Manager/device acceptance are separate.
+3. Enable **Settings → Advanced → Expert settings → Expert mode**. Select the **original, unmodified 48.3.3 APK**, then your chosen **HushFeed 0.89.0** patches and either/both add-ons in **one run**. **HushFeed Settings is required.** Sound button actions defaults off in patch selection. Accept experimental-target and multi-source confirmations. Do not patch an already-patched APK or select two add-on versions. The HushFeed bundle requires Manager **2.12.0+** and Patcher **2.9.1+**. Desktop verification and Android Manager/device acceptance are separate.
 4. Build/install through Morphe's normal workflow. The add-on does not distribute TikTok or a prepatched APK. Android may require uninstalling an app signed with a different key; preserve anything you need before doing that.
 5. Open **HushFeed → BDCrusher's Settings** (after Feed screen; Personal add-ons fallback if no feed pages), then **Collection popup** or **Sound button actions**. Collections defaults remain enabled/five. The slider and Sound switch save immediately. Keep your signing key when updating to retain preferences.
 
@@ -36,6 +36,7 @@ Morphe documents multi-source selection in [Expert mode](https://github.com/Morp
 
 ### HushFeed choices
 
+- The personal slider sets the quick Favorites row count when enabled. With the slider Off, HushFeed sets the count. HushFeed’s sorting, Open all directly and full-sheet options apply in either mode.
 - Keep **Favorites hold-speed remapping off** under Long-press controls. Selecting that patch is allowed; enabling its Favorites remap consumes the same long press and intentionally prevents this menu. The add-on explains the conflict and does not override it.
 - Hidden feed save/Favorites buttons stay hidden. Show the button in HushFeed if you want to trigger the popup there. The add-on does not defeat clear-display behavior.
 - HushFeed pause/safe mode returns this feature to stock behavior for that process while retaining its preferences.

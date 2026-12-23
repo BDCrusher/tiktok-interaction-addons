@@ -15,7 +15,7 @@ import java.util.WeakHashMap;
 
 /** Shared appearance/feedback, independent of either feature's runtime. */
 public final class PopupStyle {
-    public static final String SHEET_SURFACE_NAME = "a2o";
+    public static final String SHEET_SURFACE_NAME = "a2p";
     private static final int SHEET_SURFACE_ID = 0x7f0603eb;
     private static final Map<Resources, Width> WIDTHS = new WeakHashMap<>();
     private static final class Width {
@@ -47,7 +47,7 @@ public final class PopupStyle {
     public static int sheetColor(Context context,int fallback) {
         TypedValue value=new TypedValue();
         try {
-            // TikTok 48.2.1 uses aj0 in dark mode and ayc in light mode.
+            // TikTok 48.3.3 uses aj1 in dark mode and ayd in light mode.
             if(SHEET_SURFACE_NAME.equals(context.getResources().getResourceEntryName(SHEET_SURFACE_ID))
                 && context.getTheme().resolveAttribute(SHEET_SURFACE_ID,value,true)) {
                 if(value.type>=TypedValue.TYPE_FIRST_COLOR_INT && value.type<=TypedValue.TYPE_LAST_COLOR_INT) {

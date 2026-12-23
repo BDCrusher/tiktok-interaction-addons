@@ -7,14 +7,15 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 
 /** Unnamed dependency: injected once, not a third selectable patch. */
 internal val settingsHubPatch = bytecodePatch {
     extendWith("extensions/settings.mpe")
     execute {
-        if (packageMetadata.versionName != "48.2.1" || packageMetadata.versionCode != "2024802010")
-            throw PatchException("TikTok Interaction Add-ons requires original TikTok 48.2.1 (2024802010).")
-        val native="LX/0erY;"
+        if (packageMetadata.versionName != "48.3.3" || packageMetadata.versionCode != "2024803030")
+            throw PatchException("TikTok Interaction Add-ons requires original TikTok 48.3.3 (2024803030).")
+        val native="LX/0fYg;"
         val haptic=classDefByOrNull(native) ?: throw PatchException("Native Favorites feedback class missing")
         if(haptic.methods.none {it.name=="<init>" && it.parameterTypes==listOf("Landroid/content/Context;")}
             || haptic.methods.none {it.name=="LIZ" && it.parameterTypes==listOf("I") && it.returnType=="V"})
@@ -34,6 +35,7 @@ internal val settingsHubPatch = bytecodePatch {
     }
     finalize {
         val host="Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
+        val home="Lapp/morphe/extension/tiktok/settings/preference/SettingsHomePage;"
         val hub="Lapp/bdcrusher/runtime/SettingsHub;"
         val clazz=mutableClassDefByOrNull(host) ?: throw PatchException("BDCrusher's Settings requires compatible HushFeed Settings selected in the same run.")
         val adapterType = "Lapp/morphe/extension/tiktok/settings/preference/SettingsListAdapter;"
@@ -59,11 +61,14 @@ internal val settingsHubPatch = bytecodePatch {
                 if(target==null || target.accessFlags and 1==0) throw PatchException("Unsupported public HushFeed settings contract: $ref")
             }
         }
-        if (clazz.methods.none { it.name == "settingsAsList" && it.parameterTypes.isEmpty() &&
-                it.returnType == "Z" && it.accessFlags and 8 != 0 })
+        val homeClass = mutableClassDefByOrNull(home)
+            ?: throw PatchException("HushFeed settings home page is missing.")
+        if (homeClass.methods.none { it.name == "settingsAsList" && it.parameterTypes.isEmpty() &&
+                it.returnType == "Z" && it.accessFlags and 8 != 0 } ||
+            homeClass.fields.none { it.name == "fragment" && it.type == host })
             throw PatchException("Unsupported HushFeed settings list mode")
-        fun hook(name:String,params:List<String>,callback:String,code:String,locals:Int=0) {
-            val method=clazz.methods.singleOrNull {it.name==name && it.returnType=="V" && it.parameterTypes.map(CharSequence::toString)==params}
+        fun hook(name:String,params:List<String>,callback:String,code:String,locals:Int=0,owner:MutableClass=clazz) {
+            val method=owner.methods.singleOrNull {it.name==name && it.returnType=="V" && it.parameterTypes.map(CharSequence::toString)==params}
                 ?: throw PatchException("Unsupported HushFeed settings hub hook: $name")
             if(method.implementation!!.instructions.any {
                 ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let {ref->ref.definingClass==hub && ref.name==callback}==true
@@ -72,21 +77,24 @@ internal val settingsHubPatch = bytecodePatch {
                 throw PatchException("Unsupported HushFeed settings hub exits: $name")
             val native="bdcrusherNative_$name"
             val range=if(params.isEmpty()) "p0 .. p0" else "p0 .. p${params.size}"
-            wrapHostMethod(clazz,method,native,locals,"""
-                invoke-direct/range {$range}, $host->$native(${params.joinToString("")})V
+            wrapHostMethod(owner,method,native,locals,"""
+                invoke-direct/range {$range}, ${owner.type}->$native(${params.joinToString("")})V
                 $code
                 return-void
             """)
         }
         hook("createMasterMenu",listOf("Landroid/content/Context;","Landroid/preference/PreferenceScreen;"),"install",
             """
-                invoke-static {}, $host->settingsAsList()Z
+                invoke-static {}, $home->settingsAsList()Z
                 move-result v0
                 invoke-static {p0, p1, p2, v0}, $hub->install(Landroid/app/Fragment;Landroid/content/Context;Landroid/preference/PreferenceScreen;Z)V
             """.trimIndent(),1)
         hook("onResume",emptyList(),"refresh","invoke-static/range {p0 .. p0}, $hub->refresh(Landroid/app/Fragment;)V")
         hook("showAsList",listOf("Z"),"showAsList",
-            "invoke-static/range {p0 .. p1}, $hub->showAsList(Landroid/app/Fragment;Z)V")
+            """
+                iget-object v0, p0, $home->fragment:$host
+                invoke-static {v0, p1}, $hub->showAsList(Landroid/app/Fragment;Z)V
+            """.trimIndent(),1,homeClass)
         hook("onActivityCreated",listOf("Landroid/os/Bundle;"),"restoreExpansion",
             "invoke-static/range {p0 .. p1}, $hub->restoreExpansion(Landroid/app/Fragment;Landroid/os/Bundle;)V")
         hook("onSaveInstanceState",listOf("Landroid/os/Bundle;"),"saveExpansion",

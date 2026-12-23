@@ -18,6 +18,7 @@ public final class CollectionsRuntime {
     interface Access {
         Context context(Object owner); List<?> items(Object response); long cursor(Object response);
         boolean more(Object response); String id(Object collection); Object copy(Object response, List<?> items);
+        default boolean openAll() { return false; }
         void replay(Object owner, Object response); Object load(Object owner, long cursor, NativeCallback success, NativeCallback error);
         void cancel(Object subscription); void clearPending();
     }
@@ -26,6 +27,7 @@ public final class CollectionsRuntime {
         public List<?> items(Object o) { return HostBridge.items(o); }
         public long cursor(Object o) { return HostBridge.cursor(o); }
         public boolean more(Object o) { return HostBridge.more(o); }
+        public boolean openAll() { return HostBridge.openAll(); }
         public String id(Object o) { return HostBridge.id(o); }
         public Object copy(Object o, List<?> list) { return HostBridge.copy(o, list); }
         public void replay(Object o, Object r) { HostBridge.replay(o, r); }
@@ -71,12 +73,13 @@ public final class CollectionsRuntime {
         try { return !Boolean.TRUE.equals(STOCK.get()) && !HushfeedPause.isPaused() && Preferences.enabled(context); }
         catch (RuntimeException | LinkageError failure) { return false; }
     }
-    public static int count(Dialog dialog) {
-        return !FAILED.contains(dialog) && enabled(dialog.getContext()) ? Preferences.count(dialog.getContext()) : 3;
+    public static int count(Dialog dialog, int nativeCount) {
+        return !FAILED.contains(dialog) && enabled(dialog.getContext()) ? Preferences.count(dialog.getContext()) : nativeCount;
     }
-    public static int thresholdForResponse(Dialog dialog, Object response) {
-        if (FAILED.contains(dialog) || !enabled(dialog.getContext())) return 4;
-        return access.more(response) ? 0 : count(dialog) + 1;
+    public static int thresholdForResponse(Dialog dialog, Object response, int nativeThreshold) {
+        Context context = dialog.getContext();
+        if (FAILED.contains(dialog) || !enabled(context)) return nativeThreshold;
+        return access.more(response) ? 0 : Preferences.count(context) + 1;
     }
     public static int layout(Object owner, int original) {
         try { return enabled(access.context(owner)) ? 1 : original; }
@@ -86,7 +89,7 @@ public final class CollectionsRuntime {
     public static boolean beforeResponse(Object owner, Object response) {
         try {
             Context context = access.context(owner);
-            if (!enabled(context)) return false;
+            if (!enabled(context) || access.openAll()) return false;
             List<?> items = access.items(response);
             if (SESSIONS.containsKey(owner)) return false; // Deliberate replay.
             if (!access.more(response) || (items != null && items.size() >= Preferences.count(context))) return false;

@@ -123,6 +123,28 @@ public class SettingsHubTest {
         assertSame(playback,screen.getPreference(3)); assertSame(app,screen.getPreference(4));
         for(int i=0;i<screen.getPreferenceCount();i++) assertFalse(screen.getPreference(i) instanceof app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference);
     }
+    @Test public void categoryGridAndFooterKeepTheirHostOrderRanges() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        PreferenceScreen screen = screen(activity);
+        Preference grid = new Preference(activity);
+        grid.setOrder(9_999);
+        screen.addPreference(grid);
+        Preference feed = new Preference(activity);
+        feed.setKey("section_interface");
+        feed.setOrder(10_000);
+        screen.addPreference(feed);
+        Preference footer = new Preference(activity);
+        footer.setOrder(30_000);
+        screen.addPreference(footer);
+
+        SettingsHub.install(new Fragment(), activity, screen);
+
+        assertEquals(9_999, grid.getOrder());
+        assertEquals(30_000, footer.getOrder());
+        assertSame(feed, screen.getPreference(1));
+        assertEquals(SettingsHub.KEY, screen.getPreference(2).getKey());
+        assertSame(footer, screen.getPreference(3));
+    }
     @Test public void settingsOnlyHomeAddsPersonalHeadingBeforeHushfeedAndPreservesPreferences() {
         Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
         activity.getSharedPreferences("collections_addon_v1",0).edit().putInt("count",12).commit();

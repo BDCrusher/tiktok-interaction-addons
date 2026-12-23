@@ -52,7 +52,7 @@ def manifest(repository, version, timestamp=None):
         "version": version,
         "download_url": f"https://github.com/{repository}/releases/download/v{version}/TikTok-Interaction-Addons-{version}.mpp",
         "created_at": timestamp,
-        "description": "Independent Favorites collection-popup and TikTok sound-saving add-ons. Requires original TikTok 48.2.1 and HushFeed 0.88.0 Settings, with Morphe Manager 2.11.0 or newer. Phone validation pending. Repatch TikTok to apply the update.",
+        "description": "Independent Favorites collection-popup and TikTok sound-saving add-ons. Requires original TikTok 48.3.3 and HushFeed 0.89.0 Settings, with Morphe Manager 2.12.0 or newer. Phone validation pending. Repatch TikTok to apply the update.",
         "signature_download_url": "",
     }
 
@@ -109,7 +109,7 @@ def prepare(root, output, repository, bundle=None, source_archive=None):
     notes = output / "RELEASE-NOTES.md"
     notes.write_text(f"# TikTok Interaction Add-ons {version}\n\n"
         "Independent beta source; HushFeed is external and unchanged.\n\n"
-        "Target: original TikTok 48.2.1 / 2024802010 with HushFeed 0.88.0 Settings. "
+        "Target: original TikTok 48.3.3 / 2024803030 with HushFeed 0.89.0 Settings. "
         "Enhanced collection popup and Sound button actions remain independently selectable. "
         "Sound offers native Save sound to TikTok. The menu does not include external music providers. "
         "Popups use HushFeed’s native glass renderer when enabled and follow the active TikTok theme otherwise. "
