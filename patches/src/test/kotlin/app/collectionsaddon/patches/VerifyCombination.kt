@@ -62,17 +62,25 @@ fun main(args: Array<String>) = runBlocking {
     val addonPatches = if (hushOnly) emptySet() else loadAddon()
     if (!hushOnly) check(addonPatches.size == if(mode.startsWith("both")) 2 else 1)
     val coreNames = setOf("Settings", "Long-press controls", "Keep the Favorites tab", "Hide feed save button")
-    val extendedNames = coreNames + setOf("AMOLED dark theme", "Remember clear display", "Change app name", "Look like the store app")
+    val extendedNames = coreNames + setOf("AMOLED dark theme", "Remember clear display", "Change app name")
+    // Keep the stress check scoped to add-on compatibility. Login, transport security,
+    // account challenge and identity changes are outside it.
+    val outOfScope = setOf(
+        "Disable login requirement", "Skip passkey sign-in", "Fix Google login", "Fix Spotify login",
+        "Hide CAPTCHA popups", "Hide the risk control CAPTCHA", "Look like the store app",
+        "Trust user certificates", "Network proxy", "Remove content credential and card scanner assets",
+        "Feature Gate Lab", "Feature Gate Recorder"
+    )
+    val eligible = hushPatches.filter { it.name !in outOfScope }.toSet()
     val selectedHush = when (mode) {
         "missing", "sound-missing" -> emptySet()
-        "sound-minimal", "collections-minimal" -> hushPatches.filter { it.name == "Settings" }.toSet()
-        "defaults", "sound-defaults", "both-defaults" -> hushPatches.filter { it.default }.toSet()
-        "both-all" -> hushPatches.filter { it.name != null }.toSet()
-        "both-all-no-progress" -> hushPatches.filter { it.name != null && it.name != "Show the progress bar" }.toSet()
-        "hush-only-progress" -> hushPatches.filter { it.name in setOf("Settings", "Show the progress bar") }.toSet()
-        "amoled" -> hushPatches.filter { it.name in coreNames || it.name == "AMOLED dark theme" }.toSet()
-        "extended", "sound-extended", "both-extended" -> hushPatches.filter { it.name in extendedNames }.toSet()
-        else -> hushPatches.filter { it.name in coreNames }.toSet()
+        "sound-minimal", "collections-minimal" -> eligible.filter { it.name == "Settings" }.toSet()
+        "defaults", "sound-defaults", "both-defaults" -> eligible.filter { it.default }.toSet()
+        "both-broad" -> eligible.filter { it.name != null && it.name != "Remove chosen permissions" }.toSet()
+        "hush-only-progress" -> eligible.filter { it.name in setOf("Settings", "Show the progress bar") }.toSet()
+        "amoled" -> eligible.filter { it.name in coreNames || it.name == "AMOLED dark theme" }.toSet()
+        "extended", "sound-extended", "both-extended" -> eligible.filter { it.name in extendedNames }.toSet()
+        else -> eligible.filter { it.name in coreNames }.toSet()
     }
     if (!hushOnly && mode !in setOf("missing", "defaults", "sound-missing", "sound-minimal", "collections-minimal", "sound-defaults", "both-defaults")) check(selectedHush.mapNotNull { it.name }.containsAll(coreNames))
     if (hushOnly) check(selectedHush.map { it.name }.toSet() == setOf("Settings", "Show the progress bar"))
@@ -96,6 +104,8 @@ fun main(args: Array<String>) = runBlocking {
         "hushBundleSha256" to hash(hush), "addonSha256" to hash(addon), "androidDeviceTested" to false,
         "addOnPatches" to addonPatches.mapNotNull { it.name }.sorted(),
         "externalPackageFilter" to "com.zhiliaoapp.musically",
+        "excludedFromBroadSelection" to if (mode == "both-broad")
+            (hushPatches - selectedHush).mapNotNull { it.name }.sorted() else emptyList<String>(),
         "excludedOtherPackagePatches" to (loadedHushPatches - hushPatches).mapNotNull { it.name }.sorted())
     fun save() {
         val output = root.parentFile.parentFile.resolve("verification/reports").apply { mkdirs() }
@@ -184,23 +194,7 @@ fun main(args: Array<String>) = runBlocking {
         }
         if (mode.startsWith("sound")) check(classes.keys.none { it.startsWith("Lapp/collectionsaddon/") })
         if (!mode.startsWith("sound") && !mode.startsWith("both")) check(classes.keys.none { it.startsWith("Lapp/soundaddon/") })
-        if (!mode.startsWith("sound")) check(classes["Lapp/collectionsaddon/runtime/NativeCallback;"]!!.interfaces.contains("LX/02rh;"))
-        val hostMenu = classes["Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"]!!.methods.single { it.name == "createMasterMenu" }
-        val entryCalls = hostMenu.implementation!!.instructions.count {
-            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass == "Lapp/bdcrusher/runtime/SettingsHub;"
-        }
-        check(entryCalls == hostMenu.implementation!!.instructions.count { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID })
-        val hostResume = classes["Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"]!!.methods.single { it.name == "onResume" }
-        check(hostResume.implementation!!.instructions.count {
-            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
-                ref.definingClass == "Lapp/bdcrusher/runtime/SettingsHub;" && ref.name == "refresh"
-            } == true
-        } == hostResume.implementation!!.instructions.count { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID })
-        val settingsClass=classes["Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"]!!
-        check(settingsClass.methods.none { method -> method.implementation?.instructions?.any {
-            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref -> ref.definingClass == "Lapp/soundaddon/runtime/SoundSettings;" && ref.name == "install" } == true
-        } == true })
-        check(classes.containsKey("Lapp/bdcrusher/runtime/SettingsHub;"))
+        if (!mode.startsWith("sound")) check(classes["Lapp/collectionsaddon/runtime/NativeCallback;"]!!.interfaces.contains("LX/03A1;"))
         fun wrapper(type:String,name:String,native:String,count:Int) {
             val clazz=classes[type] ?: error("Missing wrapped host $type")
             val method=clazz.methods.single {it.name==name}
@@ -214,75 +208,68 @@ fun main(args: Array<String>) = runBlocking {
             check(((code[0] as ReferenceInstruction).reference as MethodReference).name==native)
             check(clazz.methods.single {it.name==native}.accessFlags and 2 != 0)
         }
-        val settingsType="Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
-        val settingsHome="Lapp/morphe/extension/tiktok/settings/preference/SettingsHomePage;"
-        val masterCode = hostMenu.implementation!!.instructions.toList()
-        check(hostMenu.implementation!!.registerCount == 4)
-        check((masterCode[0] as RegisterRangeInstruction).let { it.startRegister==1 && it.registerCount==3 })
-        check(((masterCode[0] as ReferenceInstruction).reference as MethodReference).name=="bdcrusherNative_createMasterMenu")
-        check(((masterCode[1] as ReferenceInstruction).reference as MethodReference).let {
-            it.definingClass == settingsHome && it.name == "settingsAsList"
-        })
-        check((masterCode[3] as FiveRegisterInstruction).let {
-            it.registerCount==4 && it.registerC==1 && it.registerD==2 && it.registerE==3 && it.registerF==0
-        })
-        check(((masterCode[3] as ReferenceInstruction).reference as MethodReference).let {
-            it.definingClass=="Lapp/bdcrusher/runtime/SettingsHub;" && it.name=="install" && it.parameterTypes.last()=="Z"
-        })
-        wrapper(settingsType,"onResume","bdcrusherNative_onResume",1)
-        val home = classes.getValue(settingsHome)
-        val listWrapper = home.methods.single { it.name == "showAsList" }.implementation!!
-        val listCode = listWrapper.instructions.toList()
-        check(listWrapper.registerCount == 3 && listCode.size == 4)
-        check((listCode[0] as RegisterRangeInstruction).let { it.startRegister == 1 && it.registerCount == 2 })
-        check(((listCode[0] as ReferenceInstruction).reference as MethodReference).name == "bdcrusherNative_showAsList")
-        check(((listCode[1] as ReferenceInstruction).reference as FieldReference).let {
-            it.definingClass == settingsHome && it.name == "fragment" && it.type == settingsType
-        })
-        check((listCode[2] as FiveRegisterInstruction).let { it.registerCount == 2 && it.registerC == 0 && it.registerD == 2 })
-        check(((listCode[2] as ReferenceInstruction).reference as MethodReference).let {
-            it.definingClass == "Lapp/bdcrusher/runtime/SettingsHub;" && it.name == "showAsList"
-        })
-        check(home.methods.single { it.name == "bdcrusherNative_showAsList" }.accessFlags and 2 != 0)
-        wrapper(settingsType,"onActivityCreated","bdcrusherNative_onActivityCreated",2)
-        wrapper(settingsType,"onSaveInstanceState","bdcrusherNative_onSaveInstanceState",2)
-        report["settingsArgumentsPreserved"]=true
-        val menuType="Lapp/morphe/extension/tiktok/settings/preference/SettingsMenuPreference;"
-        val menuCtor=classes[menuType]!!.methods.filter {it.name=="<init>"}
-        check(menuCtor.any {it.parameterTypes.size==5})
-        val hubRefs=classes["Lapp/bdcrusher/runtime/SettingsHub;"]!!.methods.flatMap {method->
-            method.implementation?.instructions?.mapNotNull {(it as? ReferenceInstruction)?.reference as? MethodReference}?.toList() ?: emptyList()
+
+        fun references(type: String, name: String): List<Any> = classes.getValue(type).methods.single {
+            it.name == name
+        }.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference }.toList()
+        val host = "Lapp/morphe/extension/tiktok/settings/preference/"
+        val fragment = "${host}TikTokPreferenceFragment;"
+        val section = "${host}TikTokPreferenceFragment\$Section;"
+        val group = "${host}SettingsHomePage\$Group;"
+        val index = "${host}SettingsPageIndex;"
+        val home = "${host}SettingsHomePage;"
+        val pageReset = "${host}SettingsPageReset;"
+        val hub = "Lapp/bdcrusher/runtime/SettingsHub;"
+        val enumField = classes.getValue(section).fields.single { it.name == "BDCRUSHER" && it.type == section }
+        check(enumField.accessFlags and 0x4018 == 0x4018)
+        for ((type, method) in listOf(section to "<clinit>", section to "\$values", group to "<clinit>")) {
+            check(references(type, method).filterIsInstance<FieldReference>().count {
+                it.definingClass == section && it.name == enumField.name && it.type == section
+            } == 1) { "$type->$method is missing the native category enum reference" }
         }
-        check(hubRefs.any {it.definingClass==menuType && it.name=="<init>" && it.parameterTypes.size==5})
-        check(listOf("setExpandable", "setExpanded", "isExpanded").all { name ->
-            hubRefs.any { it.definingClass==menuType && it.name==name }
-        })
-        report["nativeExpandableSettingsBound"]=true
-        val realPage = classes.getValue("Lapp/bdcrusher/runtime/SettingsPage;")
-        val listAdapter = classes.getValue("Lapp/morphe/extension/tiktok/settings/preference/SettingsListAdapter;")
-        check(listAdapter.accessFlags and 1 != 0)
-        val pageCalls = realPage.methods.flatMap { method ->
-            method.implementation?.instructions?.mapNotNull {
-                (it as? ReferenceInstruction)?.reference as? MethodReference
-            }?.toList().orEmpty()
+        val enumValues = classes.getValue(section).methods.single { it.name == "\$values" }.implementation!!
+        check((enumValues.instructions.first() as com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction)
+            .narrowLiteral == 16)
+        val appInit = classes.getValue(group).methods.single { it.name == "<clinit>" }.implementation!!.instructions.toList()
+        val personal = appInit.indexOfFirst {
+            ((it as? ReferenceInstruction)?.reference as? FieldReference)?.name == "BDCRUSHER"
         }
-        check(pageCalls.any { it.definingClass == listAdapter.type && it.name == "<init>" &&
-            it.parameterTypes == listOf("Landroid/widget/ListAdapter;", "Ljava/util/List;") })
-        check(pageCalls.any { it.definingClass == listAdapter.type && it.name == "dispose" })
-        check(pageCalls.any { it.definingClass.endsWith("/SettingsHeaderPreference;") && it.name == "section" })
+        check(personal > 0 && appInit[personal + 1].opcode == com.android.tools.smali.dexlib2.Opcode.APUT_OBJECT)
+        check(references(home, "build").filterIsInstance<MethodReference>().any { it.name == "addMenu" })
+        check(references(home, "expandSection").filterIsInstance<MethodReference>().any {
+            it.definingClass == index && it.name == "createCategory"
+        })
+        check(references(index, "buildSearchIndex").filterIsInstance<MethodReference>().any {
+            it.definingClass == index && it.name == "createCategory"
+        })
+        val categoryFactory = references(index, "createCategory")
+        val entryCalls = categoryFactory.filterIsInstance<MethodReference>().count {
+            it.definingClass == hub && it.name == "createCategory" &&
+                it.parameterTypes == listOf("Landroid/content/Context;", "Landroid/preference/PreferenceScreen;")
+        }
+        check(entryCalls == 1)
+        check(references(pageReset, "reset").filterIsInstance<MethodReference>().any {
+            it.definingClass == hub && it.name == "reset" &&
+                it.parameterTypes == listOf("Landroid/content/Context;", "Landroid/preference/PreferenceGroup;")
+        })
+        check(references(fragment, "resetPage").filterIsInstance<MethodReference>().any {
+            it.definingClass == pageReset && it.name == "reset"
+        })
+        check(references(hub, "reset").filterIsInstance<MethodReference>().any {
+            it.definingClass == "${host}SettingsActionBanner;" && it.name == "showUndo"
+        })
+        check(own.none { it.superclass == "Landroid/preference/PreferenceFragment;" })
         if (!mode.startsWith("sound"))
-            check(classes.getValue("Lapp/collectionsaddon/runtime/CollectionSettingsFragment;").superclass == realPage.type)
+            check(classes.getValue("Lapp/collectionsaddon/runtime/CollectionSettings;").superclass ==
+                "Landroid/preference/Preference;")
         if (mode.startsWith("sound") || mode.startsWith("both"))
-            check(classes.getValue("Lapp/soundaddon/runtime/SoundSettings\$Page;").superclass == realPage.type)
-        report["nativeSettingsPageRendererBound"]=true
-        check(hubRefs.none {it.definingClass==menuType && it.name=="setActiveCount"})
-        report["fiveArgumentMenuConstructorBound"]=true
-        report["removedBadgeApiNotReferenced"]=true
-        fun references(type:String,name:String):List<Any> = classes[type]!!.methods.single {it.name==name}
-            .implementation!!.instructions.mapNotNull {(it as? ReferenceInstruction)?.reference}.toList()
+            check(references("Lapp/soundaddon/runtime/SoundSettings;", "createRow").filterIsInstance<MethodReference>()
+                .any { it.definingClass == "Landroid/preference/SwitchPreference;" && it.name == "<init>" })
+        report["nativeSettingsCategoryBound"] = true
+        report["nativeSettingsSearchAndResetBound"] = true
         val haptic=references("Lapp/bdcrusher/runtime/NativeUiBridge;","haptic").filterIsInstance<MethodReference>()
-        check(haptic.any {it.definingClass=="LX/0fYg;" && it.name=="<init>" && it.parameterTypes==listOf("Landroid/content/Context;")})
-        check(haptic.any {it.definingClass=="LX/0fYg;" && it.name=="LIZ" && it.parameterTypes==listOf("I")})
+        check(haptic.any {it.definingClass=="LX/0l3R;" && it.name=="<init>" && it.parameterTypes==listOf("Landroid/content/Context;")})
+        check(haptic.any {it.definingClass=="LX/0l3R;" && it.name=="LIZ" && it.parameterTypes==listOf("I")})
         report["nativeFavoritesHapticBound"]=true
         val popupStyle = "Lapp/bdcrusher/runtime/PopupStyle;"
         val glass = classes.getValue("Lapp/morphe/extension/tiktok/feed/GlassSheets;")
@@ -309,7 +296,7 @@ fun main(args: Array<String>) = runBlocking {
         }
         report["nativeGlassRendererBound"] = popupOwners
         if(mode.startsWith("sound") || mode.startsWith("both")) {
-            wrapper("Lcom/ss/android/ugc/aweme/feed/assem/music/VideoMusicCoverAssem;","c2","bdcrusherNativeBind",2)
+            wrapper("Lcom/ss/android/ugc/aweme/feed/assem/music/VideoMusicCoverAssem;","j2","bdcrusherNativeBind",2)
             val guarded=classes.values.flatMap {clazz->clazz.methods.toList()}.filter {method->
                 method.implementation?.instructions?.any {
                     ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let {ref->
@@ -325,9 +312,17 @@ fun main(args: Array<String>) = runBlocking {
                 com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT,com.android.tools.smali.dexlib2.Opcode.IF_EQZ,
                 com.android.tools.smali.dexlib2.Opcode.CONST_4,com.android.tools.smali.dexlib2.Opcode.RETURN))
             report["soundBindingsArgumentsPreserved"]=true
+            if (selectedHush.any { it.name == "Long-press controls" }) {
+                check(code.drop(5).any {
+                    val ref = (it as? ReferenceInstruction)?.reference as? MethodReference
+                    ref?.definingClass == "Lapp/morphe/extension/tiktok/interaction/RailHold;" &&
+                        ref.name == "holdPosted"
+                }) { "HushFeed RailHold timer hook did not survive" }
+                report["hushFeedRailHoldTimerPreserved"] = true
+            }
             report["soundDiscPriorityBeforeNativeTimer"]=true
             report["soundEdgeListener"]=guarded.single().definingClass
-            val window=classes["LX/034Z;"]!!.methods.single {it.name=="dispatchTouchEvent"}
+            val window=classes["LX/03Oz;"]!!.methods.single {it.name=="dispatchTouchEvent"}
             val windowCode=window.implementation!!.instructions.toList()
             check(windowCode.take(5).map {it.opcode}==listOf(com.android.tools.smali.dexlib2.Opcode.INVOKE_STATIC_RANGE,
                 com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT,com.android.tools.smali.dexlib2.Opcode.IF_EQZ,
@@ -352,7 +347,7 @@ fun main(args: Array<String>) = runBlocking {
             check(((creationCode[1] as ReferenceInstruction).reference as MethodReference).name=="viewsCreated")
             check((creationCode[1] as RegisterRangeInstruction).registerCount==1)
             report["soundBindBeforeInflationCovered"]=true
-            val favorites=classes["LX/1Dli;"]!!.methods.single {it.name==if(mode.startsWith("both")) "bdcrusherRenderResponse" else "accept"}
+            val favorites=classes["LX/1AhW;"]!!.methods.single {it.name==if(mode.startsWith("both")) "bdcrusherRenderResponse" else "accept"}
             val favoriteCode=favorites.implementation!!.instructions.toList()
             val observer=favoriteCode.indexOfFirst {
                 ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let {ref->
@@ -365,19 +360,19 @@ fun main(args: Array<String>) = runBlocking {
             check((favoriteCode[observer] as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction).registerC==10)
             val bridge="Lapp/soundaddon/runtime/NativeBridge;"
             val delay=references(bridge,"holdDelayMillis").filterIsInstance<MethodReference>()
-            check(delay.any { it.definingClass=="LX/08nV;" && it.name=="LJ" && it.returnType=="Z" })
+            check(delay.any { it.definingClass=="LX/09Ij;" && it.name=="LJ" && it.returnType=="Z" })
             val delayMethod=classes[bridge]!!.methods.single { it.name=="holdDelayMillis" }
             val delays=delayMethod.implementation!!.instructions.filterIsInstance<com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction>().map { it.wideLiteral }.toSet()
             check(delays.containsAll(setOf(200L,500L)))
             val launchRefs=references(bridge,"launchSave").filterIsInstance<MethodReference>()
-            check(launchRefs.any { it.definingClass=="LX/09FC;" && it.name=="LIZ" })
-            check(launchRefs.any { it.definingClass=="LX/0k0Y;" && it.name=="<init>" })
-            check(launchRefs.any { it.definingClass=="LX/03bc;" && it.name=="LIZLLL" })
+            check(launchRefs.any { it.definingClass=="LX/0AZx;" && it.name=="LIZ" })
+            check(launchRefs.any { it.definingClass=="LX/1AJV;" && it.name=="<init>" })
+            check(launchRefs.any { it.definingClass=="LX/043V;" && it.name=="LIZLLL" })
             check(launchRefs.any { it.definingClass=="Lkotlinx/coroutines/JobSupport;" && it.name=="LIZLLL" })
             check(classes.getValue("Lapp/soundaddon/runtime/SoundSaveCompletion;").interfaces.contains("Lkotlin/jvm/functions/Function1;"))
             val saveRefs=references(bridge,"collect").filterIsInstance<MethodReference>()
             check(saveRefs.any { it.name=="isLogin" } &&
-                saveRefs.any { it.definingClass=="LX/0k0i;" && it.name=="LIZIZ" })
+                saveRefs.any { it.definingClass=="LX/19aB;" && it.name=="LIZIZ" })
             val soundClasses=own.filter { it.type.startsWith("Lapp/soundaddon/") }
             check(soundClasses.none { "SongLookup" in it.type })
             val removedNames=setOf("bindTitle","unbindTitle","destinations","beginLookup","queryMusic","platform","provider","addProviders")
@@ -387,9 +382,9 @@ fun main(args: Array<String>) = runBlocking {
             report["nativeFavoritesWidthObservedWithoutReplacingMenu"]=true
         }
         if (!mode.startsWith("sound")) {
-            val consumer=classes["LX/1Dli;"]!!.methods.single {it.name=="accept"}
+            val consumer=classes["LX/1AhW;"]!!.methods.single {it.name=="accept"}
             check(consumer.implementation!!.registerCount==2)
-            val native=classes["LX/1Dli;"]!!.methods.single {it.name=="bdcrusherRenderResponse"}
+            val native=classes["LX/1AhW;"]!!.methods.single {it.name=="bdcrusherRenderResponse"}
             check(native.accessFlags and 1 != 0 && native.implementation!!.registerCount==31)
             val nativeRefs=native.implementation!!.instructions.mapNotNull {(it as? ReferenceInstruction)?.reference as? MethodReference}.toList()
             check(listOf("count","thresholdForResponse","install").all {name->nativeRefs.count {
@@ -413,7 +408,7 @@ fun main(args: Array<String>) = runBlocking {
             check(searchCalls == 1) { "HushFeed collection sheet search hook did not survive compilation" }
             report["hushFeedCollectionSheetSearchPreserved"] = true
             val renderMethod = if (mode.startsWith("sound")) "accept" else "bdcrusherRenderResponse"
-            val renderer = references("LX/1Dli;", renderMethod).filterIsInstance<MethodReference>()
+            val renderer = references("LX/1AhW;", renderMethod).filterIsInstance<MethodReference>()
             check(renderer.any {
                 it.definingClass == "Lapp/morphe/extension/tiktok/favorites/QuickFavoritesDark;" &&
                     it.name == "paint"

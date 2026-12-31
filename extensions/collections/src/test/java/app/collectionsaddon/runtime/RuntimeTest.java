@@ -1,12 +1,7 @@
 package app.collectionsaddon.runtime;
-import android.app.AlertDialog;
 import android.app.Activity;
-import android.content.Context;
 import android.preference.PreferenceScreen;
-import android.preference.PreferenceManager;
 import android.preference.PreferenceActivity;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -31,14 +26,14 @@ public class RuntimeTest {
         assertFalse(Preferences.enabled(activity)); assertEquals(8, Preferences.count(activity));
         Preferences.reset(activity); assertEquals(5, Preferences.count(activity));
     }
-    @Test public void settingsEntryIsIdempotent() {
+    @Test public void collectionsOnlyExposesJustTheSlider() {
         PreferenceActivity activity = Robolectric.buildActivity(SettingsActivity.class).setup().get();
-        PreferenceManager manager = activity.getPreferenceManager();
-        PreferenceScreen screen = manager.createPreferenceScreen(activity);
-        SettingsEntry.install(null, activity, screen); SettingsEntry.install(null, activity, screen);
-        assertEquals(2, screen.getPreferenceCount());
-        assertEquals("Personal add-ons", screen.getPreference(0).getTitle());
-        assertEquals("BDCrusher's Settings", screen.getPreference(1).getTitle());
+        PreferenceScreen screen = activity.getPreferenceManager().createPreferenceScreen(activity);
+        android.preference.PreferenceCategory rows = app.bdcrusher.runtime.SettingsHub.createCategory(activity, screen);
+        assertEquals(1, screen.getPreferenceCount());
+        assertEquals("BDCrusher's Settings", rows.getTitle());
+        assertEquals(1, rows.getPreferenceCount());
+        assertEquals("collections_addon.count", rows.getPreference(0).getKey());
     }
     @Test public void plainHostThemeFallbackAndContrast() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
@@ -60,12 +55,8 @@ public class RuntimeTest {
     @Test public void settingsValidateRangeAndSaveIndependentPreferences() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         Preferences.reset(activity);
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(activity); frame.setId(1234); activity.setContentView(frame);
-        CollectionSettingsFragment page = new CollectionSettingsFragment();
-        activity.getFragmentManager().beginTransaction().add(1234, page).commit();
-        activity.getFragmentManager().executePendingTransactions();
-        android.widget.ListView list = page.getView().findViewById(android.R.id.list);
-        CountSlider slider = page.findPreference("collections_addon.count").getView(null, list)
+        CountSlider slider = new CollectionSettings(activity)
+            .getView(null, new android.widget.FrameLayout(activity))
             .findViewWithTag("collections_addon.count.slider");
         slider.value(21); assertEquals(20, slider.value()); assertEquals(5, Preferences.count(activity));
         for(int i=0;i<20;i++) slider.onKeyDown(android.view.KeyEvent.KEYCODE_DPAD_LEFT,new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_DPAD_LEFT));

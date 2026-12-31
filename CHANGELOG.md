@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0-beta.1] - 2026-12-31
+
+- Port Favorites and Sound to TikTok 48.4.2 with HushFeed 0.91.0.
+- Register BDCrusher's Settings as a native HushFeed category under App. HushFeed handles search, category grid, flat list, page navigation and the wide two-pane layout.
+- Keep the inline Off/1–20 collection slider and Sound switch with their existing saved values. Reset to defaults uses HushFeed’s Undo banner.
+- Build against Morphe Patcher 2.9.2.
+
 ## [0.14.0-beta.1] - 2026-12-23
 
 - Port Favorites and Sound to TikTok 48.3.3 with HushFeed 0.89.0.

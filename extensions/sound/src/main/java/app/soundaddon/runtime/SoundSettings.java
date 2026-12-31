@@ -1,37 +1,41 @@
 package app.soundaddon.runtime;
 
-import android.app.Fragment;
 import android.content.Context;
-import android.preference.PreferenceScreen;
+import android.preference.Preference;
 import android.preference.SwitchPreference;
 import app.bdcrusher.runtime.SettingsHub;
-import app.bdcrusher.runtime.SettingsPage;
-import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
 
 @SuppressWarnings("deprecation")
 public final class SoundSettings implements SettingsHub.Feature {
-    static final String KEY = SettingsHub.KEY;
-    public SoundSettings() {}
-    public static void install(Fragment host, Context context, PreferenceScreen screen) {
-        SettingsHub.install(host, context, screen);
+    private static final String KEY = "sound_actions_addon.enabled";
+
+    @Override public String key() { return KEY; }
+
+    @Override public Preference createRow(Context context) {
+        SwitchPreference row = new SwitchPreference(context);
+        row.setKey(KEY);
+        row.setTitle("Sound button actions");
+        row.setSummary("Hold the disc to save a sound.");
+        row.setPersistent(false);
+        row.setChecked(SoundPreferences.enabled(context));
+        row.setOnPreferenceChangeListener((preference, value) -> {
+            SoundPreferences.enabled(context, (Boolean) value);
+            return true;
+        });
+        return row;
     }
-    public static void refresh(Fragment host) { SettingsHub.refresh(host); }
-    @Override public Fragment page() { return new Page(); }
-    @Override public int changes(Context context) { return SoundPreferences.enabled(context) ? 0 : 1; }
-    @Override public String summary() { return "Hold the music disc to save a sound in TikTok"; }
 
-    public static final class Page extends SettingsPage {
-        @Override protected String pageTitle() { return "Sound button actions"; }
+    @Override public boolean isAtDefault(Context context) {
+        return SoundPreferences.enabled(context);
+    }
 
-        @Override protected void addControls(Context context, PreferenceScreen screen) {
-            SwitchPreference toggle = toggle(context, "sound_actions_addon.enabled", "Sound button actions",
-                "Hold the disc to save a sound.", SoundPreferences.enabled(context),
-                SettingsMenuPreference.Icon.PLAYBACK);
-            toggle.setOnPreferenceChangeListener((preference, value) -> {
-                SoundPreferences.enabled(context, (Boolean) value);
-                return true;
-            });
-            screen.addPreference(toggle);
-        }
+    @Override public Runnable resetWithUndo(Context context) {
+        boolean enabled = SoundPreferences.enabled(context);
+        SoundPreferences.reset(context);
+        return () -> SoundPreferences.enabled(context, enabled);
+    }
+
+    @Override public void refresh(Preference row) {
+        ((SwitchPreference) row).setChecked(SoundPreferences.enabled(row.getContext()));
     }
 }

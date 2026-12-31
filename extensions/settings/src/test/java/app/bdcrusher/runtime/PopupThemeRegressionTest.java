@@ -18,7 +18,7 @@ import org.robolectric.shadow.api.Shadow;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 import static org.junit.Assert.*;
 
-/** The 48.3.3 sheet attribute and dark orange token from the original APK resource table. */
+/** The 48.4.2 sheet attribute with a translucent-orange regression fixture. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=28, manifest=Config.NONE, shadows=PopupThemeRegressionTest.HostTheme.class)
 public class PopupThemeRegressionTest {
@@ -29,7 +29,7 @@ public class PopupThemeRegressionTest {
         @Implementation protected boolean resolveAttribute(int id, TypedValue out, boolean resolveRefs) {
             if (id==0x7f0603e8 || id==0x7f0603eb) {
                 out.type=TypedValue.TYPE_INT_COLOR_ARGB8;
-                // a2m -> aiy is translucent orange. a2p -> aj1 is UISheetFlat1.
+                // Simulate an orange neighboring token. a5_ -> all is UISheetFlat1.
                 out.data=id==0x7f0603e8 ? 0x47fe7c02 : sheet;
                 out.resourceId=0;
                 return true;
@@ -48,7 +48,7 @@ public class PopupThemeRegressionTest {
         Resources resources=new Resources(activity.getAssets(),activity.getResources().getDisplayMetrics(),config) {
             @Override public String getResourceEntryName(int id) {
                 if(id==0x7f0603e8) return "a2m";
-                if(id==0x7f0603eb) return "a2p";
+                if(id==0x7f0603eb) return "a5_";
                 return super.getResourceEntryName(id);
             }
         };

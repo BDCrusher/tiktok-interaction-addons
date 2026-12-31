@@ -22,13 +22,13 @@ private const val PARAMS = "Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams
 private const val MUSIC = "Lcom/ss/android/ugc/aweme/music/model/Music;"
 private const val HUSH = "Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
 private const val EDGE_ABILITY = "Lcom/ss/android/ugc/aweme/feed/longvideo/edgespeedup/EdgeSpeedupAbility;"
-private const val DISPATCH_ACTIVITY = "LX/034Z;"
-private const val FAVORITES = "LX/1Dlo;"
-private const val FAVORITES_CONSUMER = "LX/1Dli;"
-private const val DISC_TOUCH = "LX/07VC;"
+private const val DISPATCH_ACTIVITY = "LX/03Oz;"
+private const val FAVORITES = "LX/1Ahj;"
+private const val FAVORITES_CONSUMER = "LX/1AhW;"
+private const val DISC_TOUCH = "LX/07wx;"
 private fun BytecodePatchContext.find(type: String, name: String, params: List<String>): MutableMethod =
     mutableClassDefByOrNull(type)?.methods?.singleOrNull { it.name == name && it.parameterTypes.map(CharSequence::toString) == params }
-        ?: throw PatchException("Sound actions add-on: unsupported $type->$name; requires original TikTok 48.3.3 and compatible HushFeed Settings (targeted against 0.89.0).")
+        ?: throw PatchException("Sound actions add-on: unsupported $type->$name; requires original TikTok 48.4.2 and compatible HushFeed Settings (targeted against 0.91.0).")
 private fun MutableMethod.calls(type: String, name: String) = implementation!!.instructions.any {
     ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref -> ref.definingClass == type && ref.name == name } == true
 }
@@ -49,20 +49,21 @@ val soundButtonActionsPatch = bytecodePatch(
     category("Interaction")
     compatibleWith(Compatibility(name = "TikTok", packageName = "com.zhiliaoapp.musically", appIconColor = 0xFE2C55,
         signatures = setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"),
-        targets = listOf(AppTarget(version = "48.3.3", versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2024803030,
-            SupportedAbi.ARMEABI_V7A to 2024803030), isExperimental = true, minSdk = 23))))
+        targets = listOf(AppTarget(version = "48.4.2", versionCodes = mapOf(SupportedAbi.ARM64_V8A to 2024804020,
+            SupportedAbi.ARMEABI_V7A to 2024804020), isExperimental = true, minSdk = 23))))
     extendWith("extensions/sound.mpe")
     dependsOn(settingsHubPatch)
     execute {
-        if (packageMetadata.versionName != "48.3.3" || packageMetadata.versionCode != "2024803030")
-            throw PatchException("Sound button actions supports original TikTok 48.3.3 (2024803030) only.")
-        val cover = find(COVER, "c2", listOf("Ljava/lang/Object;"))
+        if (packageMetadata.versionName != "48.4.2" || packageMetadata.versionCode != "2024804020")
+            throw PatchException("Sound button actions supports original TikTok 48.4.2 (2024804020) only.")
+        val cover = find(COVER, "j2", listOf("Ljava/lang/Object;"))
         if (cover.calls(R, "bindDisc"))
             throw PatchException("Sound actions add-on is already applied or selected twice. Use the original APK.")
         if (listOf("LLLJ","LLLJIL").any { field -> classDefBy(COVER).fields.none {
                 it.name == field && it.type == "Landroid/widget/FrameLayout;" } })
             throw PatchException("Music disc binding fingerprint failed")
-        if (cover.returnType != "V" || !cover.calls("Lcom/ss/android/ugc/aweme/feed/assem/music/BaseMusicCoverAssem;", "xu"))
+        if (cover.returnType != "V" || !cover.calls("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", "getMusic") ||
+            !cover.calls("LX/0qww;", "LIZJ") || !cover.calls(COVER, "pv"))
             throw PatchException("Music disc lifecycle fingerprint failed")
         val created = find(COVER, "onViewCreated", listOf("Landroid/view/View;"))
         if (created.implementation!!.instructions.none {
@@ -118,15 +119,15 @@ val soundButtonActionsPatch = bytecodePatch(
             iget-object p0, p0, $FAVORITES->LLLII:Landroid/view/View;
             return-object p0
         """)
-        val delayFlag = "LX/08nV;"
+        val delayFlag = "LX/09Ij;"
         val quickFavoriteTouch = find(
             "Lcom/ss/android/ugc/aweme/feed/favorite/VideoFavoriteAssem;",
-            "Eu",
-            listOf("Lzsa/a;")
+            "Uu",
+            listOf("Lwta/a;")
         )
-        val favoriteListener = find("LX/0BLd;", "onTouch", listOf("Landroid/view/View;", "Landroid/view/MotionEvent;"))
+        val favoriteListener = find("LX/0CA0;", "onTouch", listOf("Landroid/view/View;", "Landroid/view/MotionEvent;"))
         if (!quickFavoriteTouch.calls(delayFlag, "LJ") ||
-            !quickFavoriteTouch.calls("Lcom/ss/android/ugc/aweme/favorites/service/IFavoriteService;", "LJJIL") ||
+            !quickFavoriteTouch.calls("Lcom/ss/android/ugc/aweme/favorites/service/IFavoriteService;", "LJJIJLIJ") ||
             quickFavoriteTouch.implementation!!.instructions.none {
                 (it as? WideLiteralInstruction)?.wideLiteral == 500L
             } || favoriteListener.implementation!!.instructions.none {
@@ -144,41 +145,53 @@ val soundButtonActionsPatch = bytecodePatch(
         """)
         val collectVm = "Lcom/ss/android/ugc/aweme/music/v2/viewmodel/MusicCollectViewModel;"
         val assemVm = "Lcom/bytedance/assem/arch/viewModel/AssemViewModel;"
-        val viewModel = "Landroidx/lifecycle/ViewModel;"
-        val lifecycleOwner = "Landroidx/lifecycle/LifecycleOwner;"
-        val initializer = "LX/0Wwc;"
+        val viewModel = "LX/00GP;"
+        val lifecycleOwner = "LX/00HB;"
+        val initializer = "LX/0eoQ;"
         val account = "Lcom/ss/android/ugc/aweme/IAccountUserService;"
-        val accountService = "LX/03Vc;"
-        val login = "LX/0k0i;"
-        val task = "LX/0k0Y;"
+        val accountService = "LX/03sV;"
+        val login = "LX/19aB;"
+        val task = "LX/1AJV;"
+        val collector = "LY/AgS3S0501000_32_I1;"
+        val continuation = "LX/0421;"
         val source = "Lcom/ss/android/ugc/aweme/music/model/MusicCollectSource;"
         val attribution = "Lcom/ss/android/ugc/aweme/model/PublishAttributionData;"
+        val attributionFactory = "LX/0AZx;"
         val function = "Lkotlin/jvm/functions/Function1;"
         val callback = "Lapp/soundaddon/runtime/SoundSaveCompletion;"
         val job = "Lkotlinx/coroutines/JobSupport;"
-        val scope = "LX/02o4;"
-        val launcher = "LX/03bc;"
-        val launched = "LX/03cE;"
+        val scope = "LX/036B;"
+        val scopeAccessor = "LX/00GS;"
+        val viewModelScope = "LX/020O;"
+        val launcher = "LX/043V;"
+        val launched = "LX/0440;"
+        val jobParent = "LX/042k;"
+        val coroutineStart = "LX/043b;"
+        val completionHandle = "LX/03WN;"
         val clearMethod = "clear${'$'}lifecycle_viewmodel_release"
         val nativeCollect = classDefBy(collectVm)
-        if (nativeCollect.superclass != assemVm ||
+        val initialize = find(initializer, "LIZ", listOf(assemVm, lifecycleOwner))
+        val collect = find(task, "invokeSuspend", listOf("Ljava/lang/Object;"))
+        if (nativeCollect.superclass != assemVm || classDefBy(assemVm).superclass != viewModel ||
             nativeCollect.fields.none { it.name == "LL" && it.type == "Ljava/lang/String;" && it.accessFlags and 1 != 0 } ||
             nativeCollect.fields.none { it.name == "LLJJJIL" && it.type == MUSIC && it.accessFlags and 1 != 0 } ||
-            !find(initializer, "LIZ", listOf(assemVm, lifecycleOwner)).calls(assemVm, "initialize") ||
-            !find(task, "invokeSuspend", listOf("Ljava/lang/Object;")).calls("LX/03Mi;", "collect") ||
-            !find(task, "invokeSuspend", listOf("Ljava/lang/Object;")).calls("LY/AgS5S0501000_20_I1;", "<init>") ||
-            !find("LY/AgS5S0501000_20_I1;", "emit\$1", listOf("LY/AgS5S0501000_20_I1;", "Ljava/lang/Object;", "LX/03b2;")).calls(MUSIC, "setCollectStatus"))
+            initialize.returnType != "V" ||
+            !initialize.calls(lifecycleOwner, "getLifecycle") ||
+            !initialize.calls(assemVm, "setLifecycleRef") || !initialize.calls(assemVm, "initialize") ||
+            !collect.calls("LX/03mW;", "collect") || !collect.calls(collector, "<init>") ||
+            !find(collector, "emit\$1", listOf(collector, "Ljava/lang/Object;", continuation)).calls(MUSIC, "setCollectStatus"))
             throw PatchException("Native TikTok sound-save lifecycle fingerprint failed")
         if (find(accountService, "LJFF", emptyList()).returnType != account ||
             find(account, "isLogin", emptyList()).returnType != "Z" ||
-            !find(login, "LIZIZ", listOf("Landroid/app/Activity;", "Ljava/lang/String;")).calls("LX/04Q1;", "LIZIZ"))
+            !find(login, "LIZIZ", listOf("Landroid/app/Activity;", "Ljava/lang/String;")).calls("LX/04mS;", "LIZIZ"))
             throw PatchException("Native TikTok sound-save sign-in fingerprint failed")
-        val taskConstructor = find(task, "<init>", listOf(collectVm, "I", "Ljava/lang/Integer;", attribution, MUSIC, "Ljava/lang/Long;", "LX/03b2;"))
+        val taskConstructor = find(task, "<init>", listOf(collectVm, "I", "Ljava/lang/Integer;", attribution, MUSIC, "Ljava/lang/Long;", continuation))
         if (taskConstructor.accessFlags and 1 == 0 ||
-            find("Landroidx/lifecycle/ViewModelKt;", "getViewModelScope", listOf(viewModel)).returnType != scope ||
-            find(launcher, "LIZLLL", listOf(scope, "Lkotlin/coroutines/CoroutineContext;", "LX/03bh;", "Lkotlin/jvm/functions/Function2;", "I")).returnType != launched ||
-            classDefBy(launched).superclass != "LX/03c5;" || classDefBy("LX/03c5;").superclass != job ||
-            find(job, "LIZLLL", listOf(function)).returnType != "LX/037N;" ||
+            find(attributionFactory, "LIZ", listOf("Ljava/lang/String;")).returnType != attribution ||
+            find(scopeAccessor, "LIZ", listOf(viewModel)).returnType != viewModelScope || scope !in classDefBy(viewModelScope).interfaces ||
+            find(launcher, "LIZLLL", listOf(scope, "Lkotlin/coroutines/CoroutineContext;", coroutineStart, "Lkotlin/jvm/functions/Function2;", "I")).returnType != launched ||
+            classDefBy(launched).superclass != jobParent || classDefBy(jobParent).superclass != job ||
+            find(job, "LIZLLL", listOf(function)).returnType != completionHandle ||
             find(viewModel, clearMethod, emptyList()).returnType != "V")
             throw PatchException("Native TikTok sound-save job fingerprint failed")
         mutableClassDefBy(callback).interfaces.add(function)
@@ -242,7 +255,7 @@ val soundButtonActionsPatch = bytecodePatch(
             invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
             move-result-object v3
             const/4 v7, 0x0
-            invoke-static {v7}, LX/09FC;->LIZ(Ljava/lang/String;)$attribution
+            invoke-static {v7}, $attributionFactory->LIZ(Ljava/lang/String;)$attribution
             move-result-object v4
             move-object v5, p1
             invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
@@ -252,16 +265,16 @@ val soundButtonActionsPatch = bytecodePatch(
             invoke-static {v10, v11}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
             move-result-object v6
             new-instance v0, $task
-            invoke-direct/range {v0 .. v7}, $task-><init>(${collectVm}ILjava/lang/Integer;$attribution${MUSIC}Ljava/lang/Long;LX/03b2;)V
-            invoke-static {v1}, Landroidx/lifecycle/ViewModelKt;->getViewModelScope($viewModel)$scope
+            invoke-direct/range {v0 .. v7}, $task-><init>(${collectVm}ILjava/lang/Integer;$attribution${MUSIC}Ljava/lang/Long;$continuation)V
+            invoke-static {v1}, $scopeAccessor->LIZ($viewModel)$viewModelScope
             move-result-object v8
             const/4 v9, 0x3
-            invoke-static {v8, v7, v7, v0, v9}, $launcher->LIZLLL(${scope}Lkotlin/coroutines/CoroutineContext;LX/03bh;Lkotlin/jvm/functions/Function2;I)$launched
+            invoke-static {v8, v7, v7, v0, v9}, $launcher->LIZLLL(${scope}Lkotlin/coroutines/CoroutineContext;${coroutineStart}Lkotlin/jvm/functions/Function2;I)$launched
             move-result-object v8
             check-cast v8, $job
             new-instance v9, $callback
             invoke-direct {v9, p0, p1, v1}, $callback-><init>(Landroid/app/Activity;Ljava/lang/Object;Ljava/lang/Object;)V
-            invoke-virtual {v8, v9}, $job->LIZLLL($function)LX/037N;
+            invoke-virtual {v8, v9}, $job->LIZLLL($function)$completionHandle
             return-void
         """)
         val coverClass=mutableClassDefBy(COVER)
@@ -271,7 +284,7 @@ val soundButtonActionsPatch = bytecodePatch(
             return-void
         """)
         val unbind=find(COVER,"unBind",emptyList())
-        if (unbind.returnType!="V" || !unbind.calls(COVER,"uv"))
+        if (unbind.returnType!="V" || !unbind.calls(COVER,"pv"))
             throw PatchException("Music disc unbind lifecycle fingerprint failed")
         unbind.addInstructions(0,"invoke-static/range {p0 .. p0}, $R->unbindDisc(Ljava/lang/Object;)V")
         val discTouch=find(DISC_TOUCH, "onTouch", listOf("Landroid/view/View;", "Landroid/view/MotionEvent;"))
@@ -296,8 +309,13 @@ val soundButtonActionsPatch = bytecodePatch(
                 }==true }
                 val hasTimer=code.any { (it as? WideLiteralInstruction)?.wideLiteral==300L } && code.any {
                     ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
-                        ref.definingClass=="Landroid/os/Handler;" && ref.name=="postDelayed"
-                    }==true
+                        (ref.definingClass == "Landroid/os/Handler;" && ref.name == "postDelayed" &&
+                            ref.parameterTypes == listOf("Ljava/lang/Runnable;", "J") && ref.returnType == "Z") ||
+                            // Long-press controls routes the same native timer through RailHold.
+                            (ref.definingClass == "Lapp/morphe/extension/tiktok/interaction/RailHold;" &&
+                                ref.name == "holdPosted" && ref.returnType == "Z" &&
+                                ref.parameterTypes == listOf("Landroid/os/Handler;", "Ljava/lang/Runnable;", "J"))
+                    } == true
                 }
                 if(hasEligibility && hasTimer) candidates+=clazz.type to method.name
             }
@@ -322,7 +340,7 @@ val soundButtonActionsPatch = bytecodePatch(
         val dispatch=find(DISPATCH_ACTIVITY,"dispatchTouchEvent",listOf("Landroid/view/MotionEvent;"))
         if(dispatch.returnType!="Z" || dispatch.implementation!!.registerCount<3
             || !dispatch.calls("Landroid/app/Activity;","dispatchTouchEvent")
-            || !dispatch.calls("LX/04fx;","dispatchTouchEvent") || dispatch.calls(R,"dispatchDiscTouch"))
+            || !dispatch.calls("LX/055M;","dispatchTouchEvent") || dispatch.calls(R,"dispatchDiscTouch"))
             throw PatchException("Sound window dispatch fingerprint failed or add-on already applied")
         dispatch.addInstructionsWithLabels(0,"""
             invoke-static/range {p0 .. p1}, $R->dispatchDiscTouch(Landroid/app/Activity;Landroid/view/MotionEvent;)Z
@@ -341,14 +359,14 @@ val soundButtonActionsPatch = bytecodePatch(
             invoke-static/range {p0 .. p0}, $R->viewsCreated(Ljava/lang/Object;)V
             return-void
         """)
-        // 48.3.3 inlines popup construction into this consumer. Observe immediately after
-        // content installation, whether stock or Collections-enhanced, in either source order.
+        // Observe the inlined popup immediately after content installation, whether stock
+        // or Collections-enhanced, in either source order.
         val owner = mutableClassDefBy(FAVORITES_CONSUMER)
         val favorites = owner.methods.singleOrNull { it.name == "bdcrusherRenderResponse" }
             ?: find(owner.type,"accept",listOf("Ljava/lang/Object;"))
         val content = favorites.implementation!!.instructions.withIndex().singleOrNull {
             val ref = ((it.value as? ReferenceInstruction)?.reference as? MethodReference)
-            (ref?.definingClass == "LX/02Es;" && ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;")) ||
+            (ref?.definingClass == "LX/02JV;" && ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;")) ||
                 (ref?.definingClass == "Lapp/collectionsaddon/runtime/CollectionsRuntime;" && ref.name == "install")
         } ?: throw PatchException("Sound native Favorites inlined content fingerprint failed")
         val call = content.value as? FiveRegisterInstruction
@@ -356,7 +374,7 @@ val soundButtonActionsPatch = bytecodePatch(
         if (call.registerCount != 2 || call.registerC != 10 || call.registerD != 9) throw PatchException("Sound native Favorites content registers changed")
         favorites.addInstructions(content.index + 1,"invoke-static {v10}, $R->observeFavorites(Ljava/lang/Object;)V")
         // Resolve all compile-only public UI contracts now, after every source has merged.
-        for (type in listOf(ENTRY, "Lapp/soundaddon/runtime/SoundSettings${'$'}Page;", R, "Lapp/soundaddon/runtime/SoundRuntime${'$'}Binding;")) {
+        for (type in listOf(ENTRY, R, "Lapp/soundaddon/runtime/SoundRuntime${'$'}Binding;")) {
             val clazz = classDefByOrNull(type) ?: continue
             for (own in clazz.methods) for (insn in own.implementation?.instructions ?: emptyList()) {
                 val ref = ((insn as? ReferenceInstruction)?.reference as? MethodReference) ?: continue
@@ -366,6 +384,6 @@ val soundButtonActionsPatch = bytecodePatch(
                     throw PatchException("Unsupported public HushFeed UI contract: $ref")
             }
         }
-        // Shared unnamed dependency owns the root menu; no Feed screen section gating.
+        // Shared settings registers the native category under HushFeedâ€™s App group.
     }
 }

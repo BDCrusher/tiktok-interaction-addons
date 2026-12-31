@@ -1,0 +1,21 @@
+{
+  "selection": "sound-missing",
+  "order": "addon-first",
+  "hushPatches": [],
+  "apkSha256": "18eaa8e778651cf22175d6856762ec4fbf901cdd8fdf728368824a8b891e6c83",
+  "hushBundleSha256": "a37ab582f4c3fb42b35de6c4ba69b124ebc76219fe1ed413742c4d726d9b33ef",
+  "addonSha256": "92f20cc874f82617d4c404f319d6afc9cac4d9aa37a87e3f1bf2dd56d8202415",
+  "androidDeviceTested": false,
+  "addOnPatches": [
+    "Sound button actions"
+  ],
+  "externalPackageFilter": "com.zhiliaoapp.musically",
+  "excludedFromBroadSelection": [],
+  "excludedOtherPackagePatches": [
+    "Dark mode"
+  ],
+  "result": "PASS: missing dependency rejected",
+  "verifiedPatcher": "2.9.2",
+  "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+  "nativeHookAuditPassed": false
+}

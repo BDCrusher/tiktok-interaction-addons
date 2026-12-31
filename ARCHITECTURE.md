@@ -4,17 +4,13 @@
 
 `enhancedCollectionsPatch` and `soundButtonActionsPatch` are independently selectable. Their engines live in `app.collectionsaddon.runtime.*` and `app.soundaddon.runtime.*`, with separate unchanged preference files. Both depend on the unnamed `settingsHubPatch`, which injects `app.bdcrusher.runtime.*` once. Exactly two patches are exposed in metadata; shared navigation is not a third selectable feature. No HushFeed patches or implementations are embedded. Compile-only stubs and the shared API compilation JAR never enter feature payloads; the generator checks namespace isolation and duplicates across all three payloads.
 
-After extension merge, the settings patch validates HushFeed's UI and pause contracts. It wraps `createMasterMenu`, `showAsList`, `onResume` and the two saved-state callbacks. Each original body runs in a separate register frame. The wrappers preserve arguments and read the host's list setting before inserting the section.
+After extension merge, the exact HushFeed 0.91.0 binding appends a section to the native settings enum and its App group. The same group order drives home cards, grid tiles and category chips. The category factory supplies selected add-ons’ rows to HushFeed’s normal page and search index. HushFeed owns screen state, list and grid modes, navigation, typography, cards and one- or two-pane layout. No replacement fragment or private settings renderer is needed.
 
-BDCrusher's Settings uses HushFeed's compact `SettingsMenuPreference` with its native chevron, accessibility actions and child visibility. Tapping it expands the selected add-on rows on the home screen. HushFeed's list mode displays those rows under a fixed heading. The expanded state survives Activity recreation and the summaries update on return from a feature page. Each child opens its controls using the same fragment container and back stack. The feature pages use HushFeed's public palette and honor its independent settings theme.
+The hub discovers its two optional feature adapters by their fixed names. They provide row factories and read and save their own existing preferences. HushFeed’s native reset row dispatches to the add-on reset handler for this category. The handler resets selected features and uses HushFeed’s action banner to undo the reset. Other HushFeed categories use their usual reset behavior.
 
-The section discovers the two optional adapter classes by their fixed names. An unselected feature has no row, while an adapter that fails to load has a disabled recovery row. Each adapter provides a page and reports the number of changed settings.
+Collection count remains a searchable inline preference. The slider requests native Favorites feedback on user changes. Off uses the existing enable preference and falls back to HushFeed’s count. Values 1–20 enable the personal count.
 
-The flat home entry goes immediately after section_interface. If absent, it follows the last available Your feed route (feed_filter/feed_navigation/playback/screen_time), using untranslated keys. With no feed routes, a compact Personal add-ons heading and entry precede Hushfeed's own heading, or append safely if that heading is absent. Existing row identities/order and negative header/search/quick-setup orders are preserved. New headings are inserted only after assigning row orders so PreferenceGroup's binary insertion never sees an unsorted list. The old Customize/hub_* placement is not used. Other HushFeed versions are not claimed compatible; preferences/defaults are unchanged.
-
-`CollectionSettingsFragment` uses HushFeed's existing fragment container/back stack and public header/card/palette helpers. The inline slider saves each change and requests native Favorites feedback. Off uses the existing enable preference, and 1–20 enables the popup at the selected count.
-
-## Native hooks for 48.3.3
+## Native hooks for 48.4.2
 
 | Host boundary | Change |
 | --- | --- |
@@ -22,11 +18,11 @@ The flat home entry goes immediately after section_interface. If absent, it foll
 | Original inlined Favorites renderer | Replace the list cap and More threshold and install bounded themed content. A wrapper routes pagination and a single stock rendering retry. |
 | Native Favorites popup touch and rows | Intercept actual scrolling and style the stock pressed overlay. Keep TikTok's existing clipped hit test in screen coordinates. |
 | Native Favorites dismiss | Release per-dialog scrolling state. |
-| HushFeed `createMasterMenu` | Add the independent settings entry after merge. |
+| HushFeed section enum, category factory and reset | Register the App category and supply its rows to native pages and search. |
 
 Exact descriptors, fields and structural anchors are checked in the patch source and current verification. APK version name and code must match. Compatibility metadata also specifies the original signer SHA-256. No upstream source files are edited.
 
-If the native response/render methods already contain the add-on hooks, patching refuses an already-applied or second-selected copy. Finalization also avoids reinserting an existing settings hook. Double-selection rejection is covered by a combined negative test.
+If the native response/render methods already contain the add-on hooks, patching refuses an already-applied or second-selected copy. The section initializer rejects an already registered add-on value. Double-selection rejection is covered by a combined negative test.
 
 `HostBridge` has placeholder Java bodies which the patch replaces with validated native DEX references. It retains TikTok's response model, pinned-section/cursor/hasMore/total fields and Rx schedulers. `NativeCallback` receives the host consumer interface at patch time. Native-class reflection, downloaded executable code and a separate saving API are not introduced. The shared settings hub reflects only its own two fixed optional adapter classes.
 
@@ -42,7 +38,7 @@ More uses both list size and native `hasMore`; a bounded weak identity record av
 
 Both open menus call HushFeed’s released `GlassSheets.track`. HushFeed owns the tint, opacity and corners. Collections registers its native dialog window so HushFeed can apply its window blur when available. Sound registers the single opaque surface in its existing non-focusable popup and uses the glass tint and rim. HushFeed restores the theme surface when glass is disabled.
 
-The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.3.3 APK’s `attr/a2p` token (`0x7f0603eb`). HushFeed’s AMOLED patch changes dark `aj1` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
+The live host Activity or Dialog theme supplies `UISheetFlat1`, the 48.4.2 APK’s `attr/a5_` token (`0x7f0603eb`). HushFeed’s AMOLED patch changes dark `all` and restores stock values when its switch is off. The shared resolver verifies the entry name and accepts only opaque colors. It deliberately does not reapply a build-time AMOLED color from `hushfeed-build-v1.txt`, since that would override the live switch. A missing or unsuitable token falls back using the host context's night configuration. Text, native icons, separators and pressed overlays follow the same palette; cover images keep their original colors. A fixed-count popup may contain More or Create as an additional action row.
 
 The content is measured against usable window space and capped at 60% height. Long content is wrapped in a ScrollView; anchors are clamped inside the screen. Moving beyond touch slop sends native ACTION_CANCEL before consuming scroll/release, so the native pressed row cannot be saved on that release. Offscreen clipped rows cannot be selected by screen-coordinate hit testing. Native callbacks, thumbnail construction and short-list selection remain in TikTok.
 
@@ -62,9 +58,9 @@ Production identity delegates to native track and music getters; the injectable 
 
 ## Shared popup style and TikTok sound saving
 
-`PopupStyle` centralizes the live `a2p` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
+`PopupStyle` centralizes the live `a5_` sheet background, a 15% contrasting row highlight, text contrast and native Favorites feedback. A weak Resources-keyed width sample records actual Favorites sizing and is invalidated by screen, density, font and RTL changes. Sound observes native Favorites rendering with an argument-preserving wrapper; Collections records its enhanced measured width. Neither feature requires the other's payload.
 
-The 48.3.3 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
+The 48.4.2 Sound menu offers only **Save sound to TikTok** for the currently bound eligible track. It does not perform the external provider lookup or native detail enrichment used by older releases. The menu validates its current binding before dispatching the native save action and closes on invalidation.
 
 Sound rows use native-equivalent width/highlight/haptics. Hover offsets clipped root-local rectangles by the PopupWindow root screen origin before comparing raw touch coordinates. Programmatic state refresh and repeated hovering within one row do not emit number/row-change haptics. Real vibration remains subject to native HushFeed/device settings.
 

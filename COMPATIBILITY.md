@@ -1,5 +1,11 @@
 # Compatibility report
 
+## 0.15.0-beta.1 — TikTok 48.4.2 and HushFeed 0.91.0
+
+Targets original global TikTok `com.zhiliaoapp.musically` **48.4.2 / 2024804020** with **HushFeed 0.91.0 Settings**. HushFeed requires Manager **2.13.0** (Patcher **2.9.2**) or Desktop **2.9.0**. Manager **2.14.0-dev.8** runs Patcher **2.10.0-dev.4**. [HushFeed release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.91.0)
+
+Find the native **BDCrusher's Settings** category in HushFeed’s **App** group. HushFeed owns the page, its inclusion in search, grid and list, and its rendering beside the category list on wide windows. The inline collection slider and Sound switch retain their existing preference files. Favorites and Sound use the native TikTok actions and live popup theme. [Exact 48.4.2 verification](verification/reports/tiktok-4842-port-verification.md)
+
 ## 0.14.0-beta.1 — TikTok 48.3.3 and HushFeed 0.89.0
 
 Targets original global TikTok `com.zhiliaoapp.musically` **48.3.3 / 2024803030** with **HushFeed 0.89.0 Settings**. Use Manager **2.12.0** or Desktop **2.8.0**. Manager prerelease **2.12.0-dev.7** pins the same Patcher **2.9.1**. [HushFeed release](https://github.com/SysAdminDoc/HushFeed/releases/tag/v0.89.0)

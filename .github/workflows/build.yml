@@ -33,8 +33,8 @@ jobs:
         run: |
           git clone https://github.com/MorpheApp/morphe-patches-gradle-plugin.git build-tools/morphe-patches-gradle-plugin
           git -C build-tools/morphe-patches-gradle-plugin checkout --detach a230c33f7eca1e18b07bf1114ca850421520f98d
-          git clone https://github.com/MorpheApp/morphe-patcher.git build-tools/morphe-patcher-2.9.1
-          git -C build-tools/morphe-patcher-2.9.1 checkout --detach 745b7364f1f848a7dbfb97e6d4079f2115ca7c59
+          git clone https://github.com/MorpheApp/morphe-patcher.git build-tools/morphe-patcher-2.9.2
+          git -C build-tools/morphe-patcher-2.9.2 checkout --detach f6c415db98aebf577727fbfb51b9ca3dd55e0490
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools

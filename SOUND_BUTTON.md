@@ -1,10 +1,10 @@
 # Sound button actions — development beta
 
-**0.14.0-beta.1** is a separately selectable patch for original global TikTok **48.3.3 / 2024803030** with external **HushFeed 0.89.0 Settings**. Select it explicitly in Morphe. Its runtime switch defaults on once selected.
+**0.15.0-beta.1** is a separately selectable patch for original global TikTok **48.4.2 / 2024804020** with external **HushFeed 0.91.0 Settings**. Select it explicitly in Morphe. Its runtime switch defaults on once selected.
 
 ## Behavior and settings
 
-Settings: **HushFeed → BDCrusher's Settings → Sound button actions**, after Feed screen when available. With no feed pages selected, the hub is under **Personal add-ons**. The feature keeps its preferences in `sound_actions_addon_v1`.
+Open **BDCrusher's Settings** in the **App** group of HushFeed and use the **Sound button actions** switch. The feature keeps its preferences in `sound_actions_addon_v1`.
 
 An ordinary music-disc tap opens TikTok's native sound page. Hold a visible eligible disc to open **Save sound to TikTok**. Drag onto the visible row and release, or release over the disc and tap the row. A hold and release on the disc alone never saves the sound. Moving beyond touch slop before the hold, multitouch, cancellation, detach, rebind or a track change cancel selection.
 
@@ -26,4 +26,4 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for automated and compiled checks again
 
 ## Build and install
 
-Use the pinned toolchain and confined launchers in [BUILDING.md](BUILDING.md). In Morphe Expert mode select **HushFeed 0.89.0 Settings** and **Sound button actions** in the same run against original 48.3.3. Collections is optional. Enable **Pre-release patches** and **Experimental app versions** for the beta source. Keep your existing signing key. The HushFeed bundle requires Manager **2.12.0+** and Patcher **2.9.1+**. Source updates require repatching; they do not change an already installed app. No APK is distributed or installed automatically.
+Use the pinned toolchain and confined launchers in [BUILDING.md](BUILDING.md). In Morphe Expert mode select **HushFeed 0.91.0 Settings** and **Sound button actions** in the same run against original 48.4.2. Collections is optional. Enable **Pre-release patches** and **Experimental app versions** for the beta source. Keep your existing signing key. The HushFeed bundle requires Manager **2.13.0+** and Patcher **2.9.2+**. Source updates require repatching; they do not change an already installed app. No APK is distributed or installed automatically.

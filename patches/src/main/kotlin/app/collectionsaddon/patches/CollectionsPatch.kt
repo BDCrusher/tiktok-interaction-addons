@@ -21,11 +21,11 @@ private const val B = "Lapp/collectionsaddon/runtime/HostBridge;"
 private const val CALLBACK = "Lapp/collectionsaddon/runtime/NativeCallback;"
 private const val RESPONSE = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionListResponse;"
 private const val DETAIL = "Lcom/ss/android/ugc/aweme/favorites/business/collection/CollectionDetail;"
-private const val OWNER = "LX/1Dli;"
-private const val PANEL = "LX/1Dlo;"
-private const val ROW = "LX/1Dlj;"
-private const val PENDING = "LX/1Dln;"
-private const val TAKE_OWNER = "LX/03Dy;"
+private const val OWNER = "LX/1AhW;"
+private const val PANEL = "LX/1Ahj;"
+private const val ROW = "LX/1AhV;"
+private const val PENDING = "LX/0Qby;"
+private const val TAKE_OWNER = "LX/03Uv;"
 private const val TAKE_METHOD = "LLI"
 private const val HUSH = "Lapp/morphe/extension/tiktok/settings/preference/TikTokPreferenceFragment;"
 private const val HUSH_PICKER = "Lapp/morphe/extension/tiktok/favorites/CollectionPicker;"
@@ -107,8 +107,8 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("cancel", 1, """
-        check-cast p0, LX/02rU;
-        invoke-interface {p0}, LX/02rU;->dispose()V
+        check-cast p0, LX/039n;
+        invoke-interface {p0}, LX/039n;->dispose()V
         return-void
     """)
     body("render", 2, """
@@ -136,9 +136,9 @@ private fun BytecodePatchContext.bindBridge() {
         return-void
     """)
     body("load", 20, """
-        new-instance v10, LX/1DkQ;
-        invoke-direct {v10}, LX/1DkQ;-><init>()V
-        iget-object v0, v10, LX/1DkQ;->LLJJJJJIL:LX/1Dkw;
+        new-instance v10, LX/1Agk;
+        invoke-direct {v10}, LX/1Agk;-><init>()V
+        iget-object v0, v10, LX/1Agk;->LLJJJJJIL:LX/1Aht;
         move-wide/from16 v1, p1
         const/4 v3, 0
         const/4 v4, 0
@@ -150,23 +150,23 @@ private fun BytecodePatchContext.bindBridge() {
         iget-boolean v8, v10, $OWNER->LLJJJJLIIL:Z
         const/4 v9, 0x1
         const/4 v10, 0x1
-        invoke-virtual/range {v0 .. v10}, LX/1Dkw;->LJZL(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZZ)LX/07ce;
+        invoke-virtual/range {v0 .. v10}, LX/1Aht;->LLFII(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZZ)LX/08Jq;
         move-result-object v0
-        invoke-static {}, LX/03XN;->LIZ()LX/03Xf;
+        invoke-static {}, LX/040R;->LIZ()LX/040T;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/02sc;->LJLILLLLZI(LX/03Xf;)LX/04MH;
+        invoke-virtual {v0, v1}, LX/03Ay;->LJLILLLLZI(LX/040T;)LX/04dE;
         move-result-object v0
-        invoke-static {}, LX/04MV;->LIZIZ()LX/03Xf;
+        invoke-static {}, LX/04hC;->LIZIZ()LX/040T;
         move-result-object v1
-        invoke-virtual {v0, v1}, LX/02sc;->LJJLIIIJ(LX/03Xf;)LX/05H8;
+        invoke-virtual {v0, v1}, LX/03Ay;->LJJLIIIJ(LX/040T;)LX/05UD;
         move-result-object v0
         move-object/from16 v1, p3
         move-object/from16 v2, p4
-        invoke-virtual {v0, v1, v2}, LX/02sc;->LJLI(LX/02rh;LX/02rh;)LX/02rU;
+        invoke-virtual {v0, v1, v2}, LX/03Ay;->LJLI(LX/03A1;LX/03A1;)LX/039n;
         move-result-object v0
         return-object v0
     """)
-    mutableClassDefBy(CALLBACK).interfaces.add("LX/02rh;")
+    mutableClassDefBy(CALLBACK).interfaces.add("LX/03A1;")
 }
 
 @Suppress("unused")
@@ -179,15 +179,15 @@ val enhancedCollectionsPatch = bytecodePatch(
     compatibleWith(Compatibility(
         name = "TikTok", packageName = "com.zhiliaoapp.musically", appIconColor = 0xFE2C55,
         signatures = setOf("9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"),
-        targets = listOf(AppTarget(version = "48.3.3", versionCodes = mapOf(
-            SupportedAbi.ARM64_V8A to 2024803030, SupportedAbi.ARMEABI_V7A to 2024803030),
+        targets = listOf(AppTarget(version = "48.4.2", versionCodes = mapOf(
+            SupportedAbi.ARM64_V8A to 2024804020, SupportedAbi.ARMEABI_V7A to 2024804020),
             isExperimental = true, minSdk = 23)),
     ))
     extendWith("extensions/collections.mpe")
     dependsOn(settingsHubPatch)
     execute {
-        if (packageMetadata.versionName != "48.3.3" || packageMetadata.versionCode != "2024803030")
-            throw PatchException("Collections add-on supports original TikTok 48.3.3 (2024803030) only.")
+        if (packageMetadata.versionName != "48.4.2" || packageMetadata.versionCode != "2024804020")
+            throw PatchException("Collections add-on supports original TikTok 48.4.2 (2024804020) only.")
     }
     finalize {
         // HushFeed fingerprints and instruments the original response consumer during execute.
@@ -206,7 +206,7 @@ val enhancedCollectionsPatch = bytecodePatch(
         field(RESPONSE, "hasMore", "Ljava/lang/Boolean;")
         field(RESPONSE, "pinSection", "Ljava/util/List;")
         field(RESPONSE, "total", "Ljava/lang/Long;")
-        field("LX/1DkQ;", "LLJJJJJIL", "LX/1Dkw;")
+        field("LX/1Agk;", "LLJJJJJIL", "LX/1Aht;")
         field(PENDING, "LIZIZ", "Z")
         field(PENDING, "LIZ", PANEL)
         field(DETAIL, "id", "Ljava/lang/String;")
@@ -285,7 +285,7 @@ val enhancedCollectionsPatch = bytecodePatch(
                 })
                 throw PatchException("Collections More scratch register changed")
             val content = instructions.withIndex().singleOrNull {
-                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02Es;" &&
+                (it.value.ref() as? MethodReference)?.let { ref -> ref.definingClass == "LX/02JV;" &&
                     ref.name == "setContentView" && ref.parameterTypes == listOf("Landroid/view/View;") && ref.returnType == "V" } == true
             } ?: throw PatchException("Collections content installation fingerprint failed")
             val contentCall = content.value as FiveRegisterInstruction
@@ -361,8 +361,7 @@ val enhancedCollectionsPatch = bytecodePatch(
         // Every UI integration is a public compile-only contract. Refuse missing/inaccessible
         // signatures at patch time, rather than leaving an entry that crashes on opening.
         for (type in listOf("Lapp/collectionsaddon/runtime/SettingsEntry;",
-                "Lapp/collectionsaddon/runtime/CollectionSettingsFragment;",
-                "Lapp/collectionsaddon/runtime/CollectionSettingsFragment\$CountPreference;")) {
+                "Lapp/collectionsaddon/runtime/CollectionSettings;")) {
             for (ownMethod in classDefBy(type).methods) {
                 for (instruction in ownMethod.implementation?.instructions ?: emptyList()) {
                     val ref = instruction.ref() as? MethodReference ?: continue
@@ -373,6 +372,6 @@ val enhancedCollectionsPatch = bytecodePatch(
                 }
             }
         }
-        // Shared unnamed dependency owns the single root entry/lifecycle hooks.
+        // The shared dependency registers one native HushFeed category.
     }
 }

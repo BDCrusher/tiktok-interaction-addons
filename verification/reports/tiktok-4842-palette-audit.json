@@ -1,0 +1,24 @@
+[
+  {
+    "order": "hush-first",
+    "values": [
+      "a5_(0x7f0603eb)=?attr/all",
+      "a5_(0x7f0603eb)=?attr/b0y",
+      "all(0x7f06066c)=#ff000000",
+      "all(0x7f06066c)=?attr/hushfeed_amoled_stock_7",
+      "b0y(0x7f0608a3)=#ffffffff"
+    ],
+    "result": "PASS"
+  },
+  {
+    "order": "addon-first",
+    "values": [
+      "a5_(0x7f0603eb)=?attr/all",
+      "a5_(0x7f0603eb)=?attr/b0y",
+      "all(0x7f06066c)=#ff000000",
+      "all(0x7f06066c)=?attr/hushfeed_amoled_stock_7",
+      "b0y(0x7f0608a3)=#ffffffff"
+    ],
+    "result": "PASS"
+  }
+]

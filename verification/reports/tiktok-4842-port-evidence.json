@@ -1,0 +1,128 @@
+{
+  "apkSha256": "18eaa8e778651cf22175d6856762ec4fbf901cdd8fdf728368824a8b891e6c83",
+  "hushBundleSha256": "a37ab582f4c3fb42b35de6c4ba69b124ebc76219fe1ed413742c4d726d9b33ef",
+  "addonSha256": "92f20cc874f82617d4c404f319d6afc9cac4d9aa37a87e3f1bf2dd56d8202415",
+  "cases": [
+    {
+      "selection": "both-broad",
+      "order": "addon-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.10.0-dev.4",
+      "patcherJarSha256": "1ce0ee541877722e3d3ccd53d5256fc2eb01e04d0387557e800e62e857a5e06e",
+      "nativeHookAuditPassed": true,
+      "hushPatchCount": 157,
+      "file": "port4842-manager-beta-patches-0.91.0-both-broad-addon-first.json",
+      "sha256Lf": "bf4630d20aa2e04bb433bf0f8c5586554166aa9309c9560d6a6568db77c05d87"
+    },
+    {
+      "selection": "both-broad",
+      "order": "hush-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.10.0-dev.4",
+      "patcherJarSha256": "1ce0ee541877722e3d3ccd53d5256fc2eb01e04d0387557e800e62e857a5e06e",
+      "nativeHookAuditPassed": true,
+      "hushPatchCount": 157,
+      "file": "port4842-manager-beta-patches-0.91.0-both-broad-hush-first.json",
+      "sha256Lf": "dc1342d62db53ff51c139f4dda5959d3d2dbeae2b131bc3efcf112e814c25b51"
+    },
+    {
+      "selection": "both-broad",
+      "order": "addon-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": true,
+      "hushPatchCount": 157,
+      "file": "port4842-verified-patches-0.91.0-both-broad-addon-first.json",
+      "sha256Lf": "25f416001d6c6dbd43bd7081e083b9f57e57e165aa6ec8f74efd4f5d487022c8"
+    },
+    {
+      "selection": "both-broad",
+      "order": "hush-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": true,
+      "hushPatchCount": 157,
+      "file": "port4842-verified-patches-0.91.0-both-broad-hush-first.json",
+      "sha256Lf": "8b828c6a231a871885654ac78f6dd9000b1b89b4afc86e21792181a764354ac5"
+    },
+    {
+      "selection": "collections-minimal",
+      "order": "hush-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": false,
+      "hushPatchCount": 1,
+      "file": "port4842-verified-patches-0.91.0-collections-minimal-hush-first.json",
+      "sha256Lf": "20794320a2124b9b8d3349bb9b6f903555f000990e8833f33f79c68ac75fd74e"
+    },
+    {
+      "selection": "duplicate",
+      "order": "addon-first",
+      "result": "PASS: duplicate add-on rejected",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": false,
+      "hushPatchCount": 4,
+      "file": "port4842-verified-patches-0.91.0-duplicate-addon-first.json",
+      "sha256Lf": "cadf40b3d5ce637807f53e22b49bed303785514427d8dd27500a7f32d53b5b54"
+    },
+    {
+      "selection": "missing",
+      "order": "hush-first",
+      "result": "PASS: missing dependency rejected",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": false,
+      "hushPatchCount": 0,
+      "file": "port4842-verified-patches-0.91.0-missing-hush-first.json",
+      "sha256Lf": "6f7969aecd97ade36e9e49744cf2047578c5ac6a453a2b46efb3bc56de822354"
+    },
+    {
+      "selection": "sound-duplicate",
+      "order": "hush-first",
+      "result": "PASS: duplicate add-on rejected",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": false,
+      "hushPatchCount": 4,
+      "file": "port4842-verified-patches-0.91.0-sound-duplicate-hush-first.json",
+      "sha256Lf": "ff585900e954c0c742c57cfe314f0c4a6a8ee788869b3a7803445067df213a7f"
+    },
+    {
+      "selection": "sound-minimal",
+      "order": "addon-first",
+      "result": "PASS: patch execution and compiled DEX/resources",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": true,
+      "hushPatchCount": 1,
+      "file": "port4842-verified-patches-0.91.0-sound-minimal-addon-first.json",
+      "sha256Lf": "85a808a385cd9b1dab22f8fd16ef4c9b046783b51443134f04a3b5b63ed843f5"
+    },
+    {
+      "selection": "sound-missing",
+      "order": "addon-first",
+      "result": "PASS: missing dependency rejected",
+      "verifiedPatcher": "2.9.2",
+      "patcherJarSha256": "7f1d2fe03b055312b3f7168f2ad847049e3eb731b17254f557fda58ef668acc5",
+      "nativeHookAuditPassed": false,
+      "hushPatchCount": 0,
+      "file": "port4842-verified-patches-0.91.0-sound-missing-addon-first.json",
+      "sha256Lf": "c08b74592e6797b5b39bfb97fda95fa30bf244872c5c90f87dbbeb3d38a69c92"
+    }
+  ],
+  "paletteReport": "tiktok-4842-palette-audit.json",
+  "paletteReportSha256Lf": "5c4a99acc459f3f96b1edb9ddb0c749a00603e7b56d226f5df3eca313a9a032e",
+  "junitRobolectric": 63,
+  "pythonReleaseTests": 7,
+  "isolatedRuntimeClasses": 48,
+  "androidLintModules": [
+    "collections",
+    "sound",
+    "settings"
+  ],
+  "phoneTested": false
+}
